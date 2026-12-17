@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>家計が整う家計簿</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家計簿">
+<meta name="theme-color" content="#F3EEE7">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#5E5753; --green:#DDE3D6; --pale:#F3EEE7; --gray:#F1EDE7; --accent:#C98C70; --line:#E4DDD3; --bar:#A9BFA0; --over:#C98282; --bg:#FBF9F6; --sage:#9DB091; --rose:#EBD5D3; --blue:#D8DFE6; --lav:#E3DCEA; --sand:#F1E6D2; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New", sans-serif; font-weight:700; -webkit-tap-highlight-color:transparent; padding-left:40px; padding-bottom:110px; }
+  header { margin-left:-40px; background:var(--pale); border-bottom:1px solid var(--line); padding:14px 16px 12px; padding-top:calc(14px + env(safe-area-inset-top)); text-align:center; font-size:15px; letter-spacing:.05em; position:sticky; top:0; z-index:5; }
+  header .sync { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:10px; opacity:.6; font-weight:400; }
+  .wrap { padding:14px 16px 30px; max-width:480px; margin:0 auto; }
+  .hidden { display:none !important; }
+  .index { position:fixed; left:0; top:calc(48px + env(safe-area-inset-top)); bottom:0; width:40px; display:flex; flex-direction:column; gap:4px; padding:8px 0 90px 4px; overflow-y:auto; scrollbar-width:none; background:var(--gray); border-right:1px solid var(--line); z-index:4; }
+  .index::-webkit-scrollbar { display:none; }
+  .index button { writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.1em; font:inherit; font-size:11px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-right:0; border-radius:10px 0 0 10px; padding:9px 0; width:36px; opacity:.6; border-left:5px solid #ddd; flex:none; }
+  .index button.on { opacity:1; background:var(--pale); }
+  #nav残高.on { border-left-color:var(--accent); } #nav明細.on { border-left-color:#9FB4C7; } #nav週.on { border-left-color:#E0C28F; } #nav記録.on { border-left-color:#D9A9A6; } #nav日用品.on { border-left-color:#A9BFA0; } #navメニュー.on { border-left-color:#B9A9CC; }
+  .fab { position:fixed; right:18px; bottom:calc(20px + env(safe-area-inset-bottom)); border:0; border-radius:999px; background:var(--ink); color:#fff; font:inherit; font-size:15px; padding:14px 22px; box-shadow:0 4px 12px rgba(0,0,0,.18); z-index:6; }
+  .fab.fcal { right:auto; left:56px; background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .month { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .month button { border:1px solid var(--line); background:#fff; border-radius:50%; width:36px; height:36px; font-size:16px; color:var(--ink); }
+  .month b { font-size:18px; }
+  .month button:disabled { opacity:.25; }
+  .back { display:inline-block; font-size:12px; opacity:.7; margin-bottom:10px; text-decoration:underline; }
+
+  .card { background:#EEF1EA; border-radius:14px; padding:10px 14px; margin-bottom:12px; }
+  .card.rose { background:#F6ECEA; } .card.blue { background:#EDF0F3; } .card.lav { background:#F1EDF4; } .card.sand { background:#F7F1E6; }
+  .big .head { display:flex; justify-content:space-between; align-items:flex-end; font-size:11px; }
+  .big .head small { opacity:.7; font-size:11px; }
+  .big .head .zan { font-size:18px; color:var(--ink); margin-left:2px; }
+  .big .head .zan.minus { color:var(--over); }
+  .big .head .r { text-align:right; line-height:1.6; opacity:.85; }
+  .big .head .r b { font-size:12px; }
+
+  .tubes { display:flex; gap:4px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 2px 0; margin-top:8px; border-top:1px dashed var(--line); }
+  .tubewrap { position:relative; }
+  .nexta { position:absolute; right:-6px; top:50%; transform:translateY(-50%); border:0; background:rgba(255,255,255,.9); color:var(--ink); width:22px; height:22px; border-radius:50%; font-size:10px; padding:0; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  .tubes::-webkit-scrollbar { display:none; }
+  .tube { flex:0 0 calc((100% - 28px) / 8); scroll-snap-align:start; min-width:0; display:flex; flex-direction:column; align-items:center; font-size:10px; }
+  .tube .pct { margin-bottom:2px; opacity:.7; font-size:8px; white-space:nowrap; }
+  .tube .t { width:12px; height:80px; background:#FBF9F6; border-radius:99px; position:relative; overflow:hidden; }
+  .tube .t i { position:absolute; left:0; right:0; bottom:0; background:var(--bar); border-radius:99px; }
+  .tube .t i.over { background:var(--over); }
+  .tube.over .pct { color:var(--over); opacity:1; }
+  .tube .n { margin-top:3px; text-align:center; white-space:nowrap; font-size:8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .h3 { font-size:13px; margin:18px 0 8px; display:flex; justify-content:space-between; align-items:center; }
+  .h3 small { opacity:.6; font-size:11px; font-weight:400; }
+  .fukuro { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .fr { display:grid; column-gap:4px; grid-template-columns:minmax(0,1fr) 58px 58px 68px; align-items:center; padding:9px 12px; font-size:13px; border-top:1px dashed var(--line); }
+  .fr:first-child { border-top:0; }
+  .fr.head { background:var(--pale); font-size:10px; opacity:.8; padding:6px 12px; }
+  .fr span { text-align:right; } .fr span:first-child { text-align:left; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; }
+  .fr .dot { width:8px; height:8px; border-radius:50%; background:var(--bar); flex:none; }
+  .fr .sm { font-size:11px; opacity:.65; }
+  .fr .r.over { color:var(--over); }
+  .fr.c3 { grid-template-columns:minmax(0,1fr) 70px 76px; }
+  .fr.c2 { grid-template-columns:minmax(0,1fr) 90px; }
+  .wbar { height:6px; background:#FBF9F6; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .wbar i { display:block; height:100%; background:var(--sage); border-radius:99px; }
+  .wbar i.over { background:var(--over); }
+  .edit { font-size:11px; text-decoration:underline; font-weight:700; opacity:.8; }
+  .fr.now { background:#F3EEE7; }
+  .fr .wk { min-width:0; } .fr .wk > span { overflow:hidden; text-overflow:ellipsis; }
+  .fr .wk small { display:block; font-size:9px; opacity:.6; font-weight:400; overflow:hidden; text-overflow:ellipsis; }
+  .fr input.wb { width:100%; text-align:right; border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; background:#fff; }
+  .allset { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; }
+  .allset input { flex:1; border:1px solid var(--line); border-radius:8px; padding:7px 8px; font-size:14px; background:#fff; text-align:right; }
+  .allset button { border:0; border-radius:999px; background:var(--green); font:inherit; font-size:12px; padding:8px 12px; color:var(--ink); }
+  .wmsg { text-align:center; font-size:12px; margin-top:10px; color:#7E9A72; }
+  .toggle { display:block; text-align:center; margin-top:12px; }
+  .fr.off { opacity:.45; }
+  .fr.tot { background:var(--pale); }
+  .ok { color:#7E9A72; font-size:10px; margin-left:4px; }
+  .legend { display:flex; align-items:center; gap:4px; font-size:9px; margin-top:8px; opacity:.8; flex-wrap:wrap; }
+  .legend i { width:8px; height:8px; border-radius:2px; display:inline-block; margin-left:6px; }
+  .mgraph { display:flex; align-items:flex-end; gap:3px; height:110px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
+  .mg { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; }
+  .mg .bars { display:flex; align-items:flex-end; gap:1px; height:88px; }
+  .mg .bars i { width:5px; border-radius:3px 3px 0 0; display:block; }
+  .mg .bars i.one { width:12px; background:#C9B29B; }
+  .mg .bars i.now { background:var(--accent); }
+  .mg .stack { width:14px; display:flex; flex-direction:column-reverse; height:88px; justify-content:flex-start; }
+  .mg .stack i { width:14px; display:block; }
+  .mg .stack i:last-child { border-radius:3px 3px 0 0; }
+  .cardw .fr { padding:9px 10px; column-gap:6px; } .cardw .fr span { white-space:nowrap; } .cardw .cn { overflow:hidden; text-overflow:ellipsis; }
+  .mg span { font-size:8px; margin-top:3px; opacity:.7; }
+  .mg.tap { cursor:pointer; } .mg.sel span { opacity:1; font-weight:700; color:var(--accent); }
+  .資産月 { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+  .資産月 .over, .fr .sm .over { color:var(--over); }
+  .資産月 b { font-size:16px; } .資産月 small { font-size:10px; opacity:.7; }
+  .goal { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .goal .top { display:flex; justify-content:space-between; font-size:13px; }
+  .goal .top small { font-size:10px; opacity:.6; font-weight:400; }
+  .goal .sub { display:flex; justify-content:space-between; font-size:10px; opacity:.7; margin-top:6px; }
+  .note { font-size:12px; background:#F8EEE6; border:1px solid #E0B48A; border-radius:10px; padding:10px 12px; margin-top:12px; line-height:1.6; }
+  .note button { margin-top:6px; }
+
+  /* 記録フォーム */
+  .seg { display:flex; background:var(--gray); border-radius:999px; padding:3px; margin-bottom:14px; }
+  .seg button { flex:1; border:0; background:none; font:inherit; font-size:13px; color:var(--ink); padding:8px 0; border-radius:999px; opacity:.6; }
+  .seg button.on { background:#fff; opacity:1; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .formtitle { font-size:14px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .form { border-top:1px solid var(--line); }
+  .fl { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding:4px 2px; min-height:52px; }
+  #リストフォーム .fl > span { width:84px; line-height:1.3; }
+  .fl > span { width:64px; font-size:13px; opacity:.75; flex:none; }
+  .fl input, .fl select { border:0; padding:10px 0; font-size:16px; background:transparent; }
+  .fl input:focus, .fl select:focus { outline:none; }
+  .fl .amt { font-size:22px; }
+  .fl em { font-style:normal; font-size:15px; }
+  .datebox { position:relative; flex:1; font-size:16px; padding:10px 0; }
+  .datebox input { position:absolute; inset:0; opacity:0; width:100%; height:100%; }
+  input, select, textarea { width:100%; font:inherit; color:var(--ink); }
+  .label { font-size:12px; margin:18px 0 8px; display:flex; justify-content:space-between; }
+  .label small { font-size:10px; opacity:.6; font-weight:400; margin-left:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:0; background:var(--gray); border-radius:999px; padding:7px 13px; font:inherit; font-size:13px; color:var(--ink); }
+  .chip.on { background:var(--green); box-shadow:inset 0 0 0 1px var(--sage); }
+  .chip.ng.on { background:#F6E3DC; box-shadow:inset 0 0 0 1px var(--accent); color:var(--accent); }
+  .chip.tmpl { background:#fff; border:1px dashed var(--line); font-size:12px; padding:6px 11px; }
+  .chip.tmpl small { opacity:.6; font-weight:400; margin-left:3px; }
+  button.save { display:block; width:78%; margin:26px auto 0; padding:14px; font:inherit; font-size:16px; border:0; border-radius:999px; background:var(--ink); color:#fff; }
+  button.save:disabled { opacity:.4; }
+  button.del { display:block; margin:14px auto 0; border:0; background:none; font:inherit; font-size:13px; color:var(--over); text-decoration:underline; }
+  button.sub2 { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-size:12px; color:var(--ink); }
+  .msg { text-align:center; margin-top:12px; min-height:20px; font-size:13px; line-height:1.6; }
+  .msg.ok { color:#7E9A72; } .msg.err { color:var(--accent); }
+  .msg a { text-decoration:underline; margin-left:6px; color:var(--ink); }
+
+  /* カレンダー */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; margin-bottom:12px; }
+  .cal .w { font-size:11px; opacity:.6; padding:4px 0; }
+  .cal .d { border-radius:8px; padding:5px 0 4px; min-height:46px; font-size:13px; background:#fff; border:1px solid transparent; }
+  .cal .d.out { background:none; }
+  .cal .d small { display:block; font-size:9px; color:var(--accent); margin-top:3px; }
+  .cal .d.today { border-color:var(--ink); }
+  .cal .d.sel { background:var(--green); border-color:var(--sage); }
+  .tools { display:flex; gap:8px; margin:4px 0 10px; }
+  .tools .chip { flex:1; text-align:center; padding:8px 4px; font-size:13px; }
+  .count { font-size:12px; opacity:.75; margin:6px 2px; display:flex; justify-content:space-between; }
+  .count a { text-decoration:underline; }
+  .row { display:flex; gap:8px; padding:10px 2px; border-bottom:1px dashed var(--line); font-size:13px; align-items:center; }
+  .row .dt { width:52px; opacity:.7; font-size:12px; } .row .i { flex:1; min-width:0; } .row .a { text-align:right; }
+  .row .sub { display:block; font-size:11px; opacity:.6; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .go { opacity:.3; font-size:11px; }
+  .row.tap:active { background:var(--pale); }
+  .badge { font-size:10px; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:0 4px; margin-left:4px; }
+  .tag { font-size:10px; background:var(--gray); border-radius:4px; padding:1px 5px; margin-left:4px; font-weight:400; }
+  .linkbtn { display:block; width:100%; text-align:center; padding:11px; font:inherit; font-size:13px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); margin-top:12px; }
+
+  .つないでいる { text-align:center; font-size:12px; font-weight:400; opacity:.7; margin-top:18px; }
+  /* メニュー */
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { border:0; border-radius:14px; padding:16px 12px 14px; font:inherit; color:var(--ink); text-align:left; min-height:84px; display:flex; flex-direction:column; justify-content:space-between; }
+  .tile b { font-size:15px; } .tile small { font-size:10px; opacity:.65; font-weight:400; line-height:1.5; }
+  .tile .ic { font-size:20px; }
+  .menuh { font-size:12px; opacity:.7; margin:18px 2px 8px; }
+
+  /* チェックリスト（日用品・ふるさと納税） */
+  .ck { display:flex; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px dashed var(--line); font-size:13px; }
+  .ck .box { width:24px; height:24px; border-radius:7px; border:1.5px solid #CFC6BB; background:#fff; flex:none; display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff; }
+  .ck .box.on { background:var(--sage); border-color:var(--sage); }
+  .ck .i { flex:1; min-width:0; }
+  .ck .i .sub { display:block; font-size:11px; opacity:.6; margin-top:2px; font-weight:400; }
+  .ck .a { text-align:right; font-size:13px; }
+  .ck .a small { display:block; font-size:10px; opacity:.6; font-weight:400; }
+  .ck.done .i b { text-decoration:line-through; opacity:.6; }
+  .group { font-size:11px; opacity:.7; margin:14px 2px 2px; }
+  .flags { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+  .flag { font-size:10px; border-radius:999px; padding:2px 8px; background:var(--gray); border:0; font:inherit; font-size:10px; color:var(--ink); }
+  .flag.on { background:var(--green); }
+  .cheap { color:#7E9A72; }
+
+  .toast { position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:#fff; font-size:13px; padding:10px 16px; border-radius:999px; z-index:9; box-shadow:0 4px 12px rgba(0,0,0,.2); white-space:nowrap; }
+  .toast a { color:#fff; text-decoration:underline; margin-left:10px; }
+  .pending { background:#FFF7EC; border:1px solid #EBC9A2; border-radius:10px; padding:8px 12px; font-size:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  /* 家計簿につなぐ画面 */
+  #つなぐ { position:fixed; inset:0; z-index:50; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px; padding-top:calc(24px + env(safe-area-inset-top)); }
+  #つなぐ[hidden] { display:none; }
+  #つなぐ .box { max-width:360px; width:100%; text-align:center; }
+  #つなぐ .logo { font-size:40px; } #つなぐ h1 { font-size:19px; margin:8px 0 4px; letter-spacing:.05em; }
+  #つなぐ p { font-weight:400; font-size:14px; line-height:1.8; margin:12px 0 20px; }
+  #つなぐ .big { display:block; width:100%; border:0; border-radius:14px; padding:15px; font:inherit; font-size:15px; background:var(--ink); color:#fff; }
+  #つなぐ .step { font-size:12px; color:var(--accent); letter-spacing:.1em; }
+  #つなぐメモ { color:var(--over); font-size:13px; margin-top:14px; font-weight:700; line-height:1.6; }
+  #つなぐ small { display:block; font-weight:400; font-size:12px; opacity:.7; margin-top:16px; line-height:1.7; }
+</style>
+</head>
+<body>
+<header>🌿 家計が整う家計簿<span class="sync" id="sync"></span></header>
+
+<!-- 送れなかった記録 -->
+<div class="wrap" id="待ち枠" style="padding-bottom:0" hidden></div>
+
+<!-- ① 残高 -->
+<div class="wrap" id="画面残高">
+  <div class="month"><button onclick="月を動かす(-1)">‹</button><b class="月名">-月</b><button onclick="月を動かす(1)">›</button></div>
+  <div class="card big">
+    <div class="head">
+      <div><small id="期間">-</small><div>残り <b class="zan" id="残高">-</b></div></div>
+      <div class="r"><div>予算 <b id="予算額">-</b></div><div>使った <b id="使った額">-</b></div></div>
+    </div>
+    <div class="tubewrap"><div class="tubes" id="tubes"></div><button class="nexta hidden" id="nexta" onclick="$('tubes').scrollBy({left: $('tubes').clientWidth, behavior:'smooth'})">▶︎</button></div>
+  </div>
+  <div class="h3"><span>項目ごとの残り</span><small>タップするとその項目で記録</small></div>
+  <div class="fukuro" id="袋"></div>
+  <div id="予算なし"></div>
+  <div class="h3"><span>今月の収入</span><a class="edit" onclick="収入で記録()">＋ 収入を記録</a></div>
+  <div class="fukuro" id="収入一覧"></div>
+  <div class="h3"><span>今月の固定費</span><a class="edit" id="固定開閉" onclick="固定を開く = !固定を開く; 月の固定費を描く()">内訳を見る</a></div>
+  <div class="fukuro" id="月の固定費"></div>
+</div>
+
+<!-- ② 週予算 -->
+<div class="wrap hidden" id="画面週">
+  <div class="month"><button onclick="月を動かす(-1)">‹</button><b class="月名">-月</b><button onclick="月を動かす(1)">›</button></div>
+  <div class="card big">
+    <div class="head">
+      <div><small id="今週名">今週</small><div>残り <b class="zan" id="今週残り">-</b></div></div>
+      <div class="r"><div>予算 <b id="今週予算">-</b></div><div>使った <b id="今週使った">-</b></div></div>
+    </div>
+    <div class="wbar"><i id="今週バー"></i></div>
+  </div>
+  <div class="h3"><span>週ごとの残り</span><a class="edit" id="週編集" onclick="週予算編集(true)">週予算を決める</a></div>
+  <div class="fukuro" id="週一覧"></div>
+  <div id="週編集エリア" class="hidden">
+    <div class="allset"><span>1週あたり</span><input type="text" id="一律" inputmode="numeric" placeholder="20,000"><button onclick="一律に入れる()">全部に入れる</button></div>
+    <button class="save" id="週保存" onclick="週予算保存()">✓ 週予算を保存する</button>
+  </div>
+  <div id="週msg" class="wmsg"></div>
+  <div id="カード枠"></div>
+</div>
+
+<!-- ③ カレンダー -->
+<div class="wrap hidden" id="画面明細">
+  <div class="month"><button onclick="月を動かす(-1)">‹</button><b class="月名">-月</b><button onclick="月を動かす(1)">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="tools">
+    <button class="chip on" id="新しい順" onclick="並び('新しい順')">新しい順</button>
+    <button class="chip" id="古い順" onclick="並び('古い順')">古い順</button>
+  </div>
+  <div class="count"><span id="件数"></span><a id="全部" class="hidden" onclick="選択日 = 0; カレンダーを描く(); 一覧を描く()">全部見る</a></div>
+  <div id="一覧"></div>
+  <button class="linkbtn" id="sortbtn" onclick="明細を日付順に()">スプシの明細を日付順にする</button>
+</div>
+
+<!-- ④ 記録 -->
+<div class="wrap hidden" id="画面記録">
+  <div class="seg" id="記録の種類"><button class="on" data-k="支出" onclick="記録の種類('支出')">支出</button><button data-k="収入" onclick="記録の種類('収入')">収入</button></div>
+  <div class="formtitle hidden" id="直すタイトル"><span>記録を直す</span><a class="edit" onclick="直すのをやめる()">やめる</a></div>
+
+  <div id="支出フォーム">
+    <div class="form">
+      <label class="fl"><span>日付</span><div class="datebox"><span id="日付表示"></span><input type="date" id="日付"></div></label>
+      <label class="fl"><span>金額</span><input type="text" id="金額" class="amt" inputmode="numeric" autocomplete="off" placeholder="0"><em>円</em></label>
+      <label class="fl"><span>内容</span><input type="text" id="内容" placeholder="スーパー など（任意）" autocomplete="off"></label>
+    </div>
+    <div id="よく使う枠"><div class="label">よく使う <small>タップで入力</small></div><div class="chips" id="よく使う"></div></div>
+    <div class="label">項目</div>
+    <div class="chips" id="項目"></div>
+    <div class="label">支払い方法 <small>前回の支払い方法を覚えています</small></div>
+    <div class="chips" id="支払い方法"></div>
+    <div class="label">評価 <small>（任意）</small></div>
+    <div class="chips" id="評価"></div>
+    <button class="save" id="btn" onclick="送信()">✓ 支出を記録する</button>
+    <button class="del hidden" id="消す" onclick="記録を消す()">この記録を消す</button>
+  </div>
+
+  <div id="収入フォーム" class="hidden">
+    <div class="form">
+      <label class="fl"><span>月</span><select id="収入月"></select></label>
+      <label class="fl"><span>金額</span><input type="text" id="収入金額" class="amt" inputmode="numeric" autocomplete="off" placeholder="0"><em>円</em></label>
+    </div>
+    <div class="label">項目</div>
+    <div class="chips" id="収入項目"></div>
+    <div class="label">入金方法</div>
+    <div class="chips" id="入金方法"></div>
+    <button class="save" id="収入btn" onclick="収入送信()">✓ 収入を記録する</button>
+    <button class="del hidden" id="収入消す" onclick="収入を消す()">この収入を消す</button>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+
+<!-- ⑤ メニュー -->
+<div class="wrap hidden" id="画面メニュー">
+  <div class="menuh">記録する・チェックする</div>
+  <div class="grid">
+    <button class="tile" style="background:#EEF1EA" onclick="リストを開く('日用品')"><span class="ic">🧺</span><b>日用品・値段くらべ</b><small>買う物リストと最安のお店</small></button>
+    <button class="tile" style="background:#F6ECEA" onclick="リストを開く('医療費')"><span class="ic">🏥</span><b>医療費</b><small>病院・薬局の支払いを記録</small></button>
+    <button class="tile" style="background:#F1EDF4" onclick="リストを開く('頂いた物')"><span class="ic">🎁</span><b>頂き物・贈り物</b><small>お返しのし忘れを防ぐ</small></button>
+    <button class="tile" style="background:#F7F1E6" onclick="リストを開く('ふるさと')"><span class="ic">🏡</span><b>ふるさと納税</b><small>寄付額と書類のチェック</small></button>
+    <button class="tile" style="background:#EDF0F3" onclick="見るページ('特別費')"><span class="ic">✈️</span><b>特別費</b><small>月ごとの予算と実績を記録</small></button>
+  </div>
+  <div class="menuh">見る</div>
+  <div class="grid">
+    <button class="tile" style="background:#EDF0F3" onclick="見るページ('クレカ')"><span class="ic">💳</span><b>クレカ請求額</b><small>カードごとの月の合計</small></button>
+    <button class="tile" style="background:#EEF1EA" onclick="見るページ('年間')"><span class="ic">📊</span><b>年間収支</b><small>収入・支出・貯蓄の推移</small></button>
+    <button class="tile" style="background:#F6ECEA" onclick="見るページ('資産')"><span class="ic">💰</span><b>総資産</b><small>資産の推移と目標</small></button>
+  </div>
+  <button class="linkbtn" onclick="全部読み直す()">↻ スプシから読み直す</button>
+  <div class="つないでいる" id="つないでいる"></div>
+  <button class="linkbtn" onclick="家計簿を選びなおす()">⚙︎ 家計簿を選びなおす</button>
+</div>
+
+<!-- 見るだけのページ -->
+<div class="wrap hidden" id="画面固定費">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big sand"><div class="head">
+    <div><small>毎月の固定費（継続中）</small><div>合計 <b class="zan" id="固定合計">-</b></div></div>
+    <div class="r"><div><b id="固定件数">-</b> 件</div></div>
+  </div></div>
+  <div class="fukuro" id="固定一覧"></div>
+  <a class="edit toggle" id="解約表示" onclick="解約も表示 = !解約も表示; 固定費を描く()">解約済も表示</a>
+</div>
+
+<div class="wrap hidden" id="画面特別費">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big lav"><div class="head">
+    <div><small>今年の特別費</small><div>残り <b class="zan" id="特別残り">-</b></div></div>
+    <div class="r"><div>予算 <b id="特別予算">-</b></div><div>実績 <b id="特別実績">-</b></div></div>
+  </div></div>
+  <div class="month"><button onclick="月を動かす(-1)">‹</button><b class="月名">-月</b><button onclick="月を動かす(1)">›</button></div>
+  <button class="linkbtn" id="特別追加" style="margin:0 0 10px;background:var(--ink);color:#fff;border:0" onclick="特別費を入力(null)">＋ 特別費を追加</button>
+  <div class="fukuro" id="特別一覧"></div>
+  <div class="h3"><span>月ごとの特別費</span></div>
+  <div class="fukuro" id="特別月別"></div>
+</div>
+
+<div class="wrap hidden" id="画面年間">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big"><div class="head">
+    <div><small>今年の貯蓄合計</small><div><b class="zan" id="年貯蓄">-</b> <small id="年貯蓄率"></small></div></div>
+    <div class="r"><div>収入 <b id="年収入">-</b></div><div>支出 <b id="年支出">-</b></div></div>
+  </div>
+  <div class="legend"><i style="background:#A9BFA0"></i>収入<i style="background:#D9A9A6"></i>支出<i style="background:#9FB4C7"></i>貯蓄</div>
+  <div class="mgraph" id="年グラフ"></div></div>
+  <div class="fukuro" id="年一覧"></div>
+</div>
+
+<div class="wrap hidden" id="画面積立">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div id="積立一覧"></div>
+</div>
+
+<div class="wrap hidden" id="画面資産">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big blue"><div class="head">
+    <div><small>現在の総資産</small><div><b class="zan" id="資産現在">-</b></div></div>
+    <div class="r"><div>目標 <b id="資産目標">-</b></div><div>あと <b id="資産あと">-</b></div></div>
+  </div>
+  <div class="mgraph" id="資産グラフ"></div>
+  <div class="資産月" id="資産選択"></div></div>
+  <div class="fukuro" id="資産一覧"></div>
+  <div class="h3"><span>月ごとの推移</span><small>タップでその月の内訳</small></div>
+  <div class="fukuro" id="資産推移"></div>
+</div>
+
+<div class="wrap hidden" id="画面クレカ">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big blue"><div class="head">
+    <div><small id="クレカ見出し">今月のクレカ請求額</small><div>合計 <b class="zan" id="クレカ今月">-</b></div></div>
+    <div class="r"><div>年間 <b id="クレカ年間">-</b></div><div>月平均 <b id="クレカ平均">-</b></div></div>
+  </div>
+  <div class="legend" id="クレカ凡例"></div>
+  <div class="mgraph" id="クレカグラフ"></div></div>
+  <div class="fukuro" id="クレカ一覧"></div>
+</div>
+
+<!-- リストのページ（医療費・頂き物・贈り物・日用品・ふるさと納税） -->
+<div class="wrap hidden" id="画面リスト">
+  <a class="back" id="リスト戻る" onclick="切替(リストの戻り先())">‹ メニュー</a>
+  <div id="リスト上"></div>
+  <div id="リスト本体"></div>
+</div>
+
+<div class="wrap hidden" id="画面リスト入力">
+  <div class="formtitle"><span id="リスト入力タイトル">追加</span><a class="edit" onclick="切替(/^特別\|/.test(今のリスト) ? '特別費' : 'リスト')">やめる</a></div>
+  <div class="form" id="リストフォーム"></div>
+  <button class="save" id="リスト保存" onclick="リストを保存()">✓ 保存する</button>
+  <button class="del hidden" id="リスト消す" onclick="リストを消す()">この行を消す</button>
+  <div id="リストmsg" class="msg"></div>
+</div>
+
+<aside class="index">
+  <button id="nav残高" class="on" onclick="切替('残高')">残高</button>
+  <button id="nav週" class="hidden" onclick="切替('週')">週予算</button>
+  <button id="nav明細" onclick="切替('明細')">カレンダー</button>
+  <button id="nav記録" onclick="新しく記録()">記録</button>
+  <button id="nav日用品" onclick="リストを開く('日用品')">買い物</button>
+  <button id="navメニュー" onclick="切替('メニュー')">メニュー</button>
+</aside>
+<button class="fab fcal" id="fabcal" onclick="切替('明細')">📅 カレンダー</button>
+<button class="fab" id="fab" onclick="新しく記録()">✎ 記録</button>
+<div class="toast hidden" id="toast"></div>
+
+<!-- 家計簿につなぐ -->
+<div id="つなぐ" hidden>
+  <div class="box">
+    <div class="logo">🌿</div>
+    <h1>家計が整う家計簿</h1>
+    <div id="つなぐ1" hidden>
+      <div class="step">STEP 1</div>
+      <p>購入した家計簿（スプレッドシート）を保存している<br>Google アカウントでログインしてください。</p>
+      <button class="big" onclick="認証.ログイン()">Google でログイン</button>
+      <small>このアプリが見られるのは、次で選んだ家計簿のファイルだけです。ほかのファイルやメールは見られません。</small>
+    </div>
+    <div id="つなぐ2" hidden>
+      <div class="step">STEP 2</div>
+      <p>使う家計簿のファイルを選んでください。<br>（最初の1回だけです）</p>
+      <button class="big" onclick="認証.家計簿を選ぶ()">家計簿を選ぶ</button>
+      <small>選んだファイルに、スマホから記録が書き込まれます。</small>
+    </div>
+    <div id="つなぐ中" hidden><p>家計簿につないでいます…</p></div>
+    <div id="つなぐメモ"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="sheets.js"></script>
+<script src="app.js"></script>
+<script src="auth.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const yen = n => n === null || n === undefined || n === '' || isNaN(Number(n)) ? '-' : (Number(n) < 0 ? '-¥' : '¥') + Math.round(Math.abs(Number(n))).toLocaleString();
+  const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  // 記録の日付の初期値：今日（スプシの年と今年が違う時は、スプシの年の同じ月日）
+  const today = () => { const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(); const d = Math.min(now.getDate(), new Date(y, now.getMonth() + 1, 0).getDate()); return y + '-' + pad(now.getMonth() + 1) + '-' + pad(d); };
+  const 半角 = s => String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const 数字だけ = s => 半角(s).replace(/[^0-9]/g, '');
+  const 保存 = (k, v) => { try { localStorage.setItem('kakeibo:' + k, JSON.stringify(v)); } catch (e) {} };
+  const 取出 = (k, d) => { try { const v = localStorage.getItem('kakeibo:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+
+  // サーバー呼び出し（Promise にする）
+  // 家計簿（スプシ）とのやりとり：Google の API で直接読み書き（sheets.js）
+  const 呼ぶ = async (fn, ...args) => {
+    const book = await 認証.準備;
+    try { return await 家計簿API.実行(book, fn, args); }
+    catch (e) {
+      if (e && e.status === 401) { setTimeout(() => 認証.つなぎなおす(), 300); throw new Error('ログインが切れたので、つなぎなおします（接続）'); }
+      throw e;
+    }
+  };
+  const 通信エラー = e => /network|ネットワーク|failed to fetch|load failed|timeout|NetworkError|接続/i.test(String(e && e.message || e));
+
+  let 表示月 = now.getMonth() + 1, 並び方 = '新しい順', 選択日 = 0, data = null, 初期 = null, 今の画面 = '残高';
+  const sel = { 項目:'', 支払い方法:'', 評価:'', 収入項目:'', 入金方法:'' };
+
+  // ---------- 画面切り替え ----------
+  const 画面一覧 = ['残高','週','明細','記録','メニュー','固定費','特別費','年間','積立','資産','クレカ','リスト','リスト入力'];
+  const タブ = { 残高:'残高', 週:'週', 明細:'明細', 記録:'記録', メニュー:'メニュー', 固定費:'メニュー', 特別費:'メニュー', 年間:'メニュー', 積立:'メニュー', 資産:'メニュー', クレカ:'メニュー', リスト:'メニュー', リスト入力:'メニュー' };
+  function 切替(name) {
+    if (name !== '週' && 週編集中) 週予算編集(false);
+    if (今の画面 === '記録' && name !== '記録' && 直す中) 直すのをやめる(true);
+    今の画面 = name;
+    画面一覧.forEach(n => $('画面' + n).classList.toggle('hidden', n !== name));
+    let tab = タブ[name];
+    if ((name === 'リスト' || name === 'リスト入力') && 今のリスト === '日用品') tab = '日用品';
+    ['残高','週','明細','記録','日用品','メニュー'].forEach(n => $('nav' + n).classList.toggle('on', n === tab));
+    $('fab').classList.toggle('hidden', ['残高', '週', '明細'].indexOf(name) === -1);   // 記録ボタンは残高・週予算・カレンダーだけ
+    $('fabcal').classList.toggle('hidden', name !== '残高');
+    window.scrollTo(0, 0);
+  }
+  // 月送りは1月〜12月の中だけ（前の年の12月に回り込まない）
+  function 月を動かす(n) { const m = 表示月 + n; if (m < 1 || m > 12) return; 表示月 = m; 選択日 = 0; 月ボタン(); 読む(); }
+  function 月ボタン() { document.querySelectorAll('.month').forEach(el => { const b = el.querySelectorAll('button'); if (b.length < 2) return; b[0].disabled = 表示月 <= 1; b[b.length - 1].disabled = 表示月 >= 12; }); }
+
+  // ---------- 読み込み（前回の内容をすぐ出して、裏で最新を読む） ----------
+  function 読む() {
+    document.querySelectorAll('.月名').forEach(e => e.textContent = 表示月 + '月');
+    const cache = 取出('月' + 表示月, null);
+    if (cache) { data = cache; 描く(); $('sync').textContent = '更新中…'; }
+    else { data = null; $('一覧').innerHTML = '<div class="row">読み込み中…</div>'; $('袋').innerHTML = '<div class="fr">読み込み中…</div>'; }
+    const m = 表示月;
+    呼ぶ('アプリ_月', m).then(r => { 保存('月' + m, r); if (m === 表示月) { data = r; 描く(); } $('sync').textContent = ''; })
+      .catch(e => { $('sync').textContent = cache ? 'オフライン表示' : ''; if (!cache) $('一覧').innerHTML = '<div class="row">' + esc(e.message) + '</div>'; });
+  }
+  function 受け取る(r) { if (!r) return; 保存('月' + r.月, r); if (r.月 === 表示月) { data = r; 描く(); } }
+  function 描く() { 月ボタン(); if (!data) return; 残高を描く(); 収入を描く(); try { 月の固定費を描く(); } catch (e) {} 週を描く(); カレンダーを描く(); 一覧を描く(); if (まとめ) 特別費を描く(); }
+  function 全部読み直す() { まとめ = null; リスト = {}; 読む(); トースト('スプシから読み直しました'); }
+
+  // 消す前の確認：1回目で「もう一度押すと消えます」、3秒以内にもう一度押すと消す
+  function もう一度(id) {
+    const b = $(id);
+    if (b.dataset.armed) { clearTimeout(b._t); delete b.dataset.armed; b.textContent = b.dataset.label; return true; }
+    b.dataset.label = b.textContent; b.dataset.armed = '1'; b.textContent = 'もう一度押すと消えます';
+    b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = b.dataset.label; }, 3000);
+    return false;
+  }
+  function トースト(t, link, fn) {
+    const el = $('toast');
+    el.innerHTML = esc(t) + (link ? '<a id="toastlink">' + esc(link) + '</a>' : '');
+    el.classList.remove('hidden');
+    if (link) $('toastlink').onclick = () => { el.classList.add('hidden'); fn(); };
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), link ? 7000 : 2500);
+  }
+
+  // ---------- ① 残高 ----------
+  const 色 = ['#A9BFA0','#D9A9A6','#9FB4C7','#E0C28F','#B9A9CC','#C9B29B','#A3C4BE','#E3B1C0'];
+  const 割合 = (rest, budget) => budget > 0 ? Math.max(0, Math.min(100, rest / budget * 100)) : 0;
+  const q = s => esc(s).replace(/\\/g, '\\\\').replace(/&#39;/g, "\\'");
+  function 残高を描く() {
+    const m = data.今月;
+    const 予算 = m.予算 || 0, 実績 = m.実績 || 0, 残 = m.残高 === null ? 予算 - 実績 : m.残高;
+    $('残高').textContent = yen(残); $('残高').classList.toggle('minus', 残 < 0);
+    const y = Number(m.年) || now.getFullYear(), last = new Date(y, 表示月, 0).getDate();
+    $('期間').textContent = y + '年 ' + 表示月 + '/1 - ' + 表示月 + '/' + last + '　やりくり費';
+    $('予算額').textContent = yen(予算); $('使った額').textContent = yen(実績);
+    $('tubes').innerHTML = m.袋.項目.map((x, k) => {
+      const over = x.残り < 0, pc = 割合(x.残り, x.予算);
+      return '<div class="tube' + (over ? ' over' : '') + '" onclick="この項目で記録(\'' + q(x.項目) + '\')"><span class="pct">' + (over ? '超過' : x.予算 > 0 ? Math.round(pc) + '%' : m.袋.空 ? '0%' : '-') + '</span>'
+        + '<div class="t"><i class="' + (over ? 'over' : '') + '" style="height:' + (over ? 100 : pc) + '%;' + (over ? '' : 'background:' + 色[k % 色.length]) + '"></i></div><span class="n">' + esc(x.項目) + '</span></div>';
+    }).join('');
+    setTimeout(矢印, 0);
+    $('袋').innerHTML = (m.袋.項目.length ? '<div class="fr head"><span>項目</span><span>予算</span><span>使った</span><span>残り</span></div>' : '')
+      + m.袋.項目.map((x, k) => '<div class="fr" onclick="この項目で記録(\'' + q(x.項目) + '\')"><span><i class="dot" style="background:' + 色[k % 色.length] + '"></i>' + esc(x.項目) + '</span>'
+          + '<span class="sm">' + yen(x.予算) + '</span><span class="sm">' + yen(x.実績) + '</span><span class="r' + (x.残り < 0 ? ' over' : '') + '">' + yen(x.残り) + '</span></div>').join('')
+      + (m.袋.空 ? '<div class="fr" style="display:block;line-height:1.7"><small style="opacity:.7;font-weight:400">スプシの月シート「支出（変動費）」の表に予算を入れると、ここに残りが出ます</small></div>' : '')
+      || '<div class="fr" style="display:block;line-height:1.7">まだ予算が入っていません。<br><small style="opacity:.7;font-weight:400">スプシの月シート「支出（変動費）」の表に、項目と予算を入れると、ここに残りが出ます</small></div>';
+    $('予算なし').innerHTML = m.袋.予算なし.length
+      ? '<div class="note">⚠️ 予算の表にない項目の支出があります（残高に入っていません）<br>'
+        + m.袋.予算なし.map(x => esc(x.項目) + ' ' + yen(x.実績)).join('、') + '<br>スプシの「支出（変動費）」の表に項目を追加してください</div>'
+      : '';
+  }
+  function 矢印() { const t = $('tubes'); $('nexta').classList.toggle('hidden', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2); }
+  $('tubes').addEventListener('scroll', 矢印);
+  function この項目で記録(name) {
+    新しく記録();
+    const b = [...$('項目').querySelectorAll('.chip')].find(x => x.dataset.v === name);
+    if (b && !b.classList.contains('on')) b.click();
+    setTimeout(() => $('金額').focus(), 50);
+  }
+  function 収入を描く() {
+    const I = data.収入;
+    if (!I) { $('収入一覧').innerHTML = '<div class="fr">収入の表が見つかりません</div>'; return; }
+    $('収入一覧').innerHTML = (I.一覧.length ? '<div class="fr head c3"><span>項目</span><span>入金方法</span><span>金額</span></div>' : '')
+      + I.一覧.map((x, i) => '<div class="fr c3" onclick="収入を直す(' + i + ')"><span>' + esc(x.項目) + '</span><span class="sm">' + esc(x.入金方法) + '</span><span class="r">' + yen(x.金額) + '</span></div>').join('')
+      + (I.一覧.length ? '<div class="fr c3 tot"><span>合計</span><span></span><span class="r">' + yen(I.合計) + '</span></div>' : '<div class="fr">まだ記録がありません</div>');
+  }
+
+  let 固定を開く = false;
+  function 月の固定費を描く() {
+    const F = data.固定費;
+    if (!F) { $('月の固定費').innerHTML = '<div class="fr">固定費の表が見つかりません</div>'; $('固定開閉').classList.add('hidden'); return; }
+    $('固定開閉').classList.toggle('hidden', !F.一覧.length);
+    $('固定開閉').textContent = 固定を開く ? '閉じる' : '内訳を見る（' + F.一覧.length + '件）';
+    $('月の固定費').innerHTML = (固定を開く && F.一覧.length ? '<div class="fr head c3"><span>項目</span><span>支払い方法</span><span>金額</span></div>'
+      + F.一覧.map(x => '<div class="fr c3"><span>' + esc(x.項目) + '</span><span class="sm">' + esc(x.支払い方法) + '</span><span class="r">' + yen(x.金額) + '</span></div>').join('') : '')
+      + (F.一覧.length ? '<div class="fr c3 tot" onclick="固定を開く = !固定を開く; 月の固定費を描く()"><span>合計</span><span></span><span class="r">' + yen(F.合計) + '</span></div>' : '<div class="fr">まだ入力がありません</div>');
+  }
+
+  // ---------- ② 週予算 ----------
+  let 週編集中 = false;
+  function 週を描く() {
+    const W = data.今月.週, w = W && W.週;
+    $('nav週').classList.toggle('hidden', !w);
+    if (!w) { if (今の画面 === '週') 切替('残高'); return; }
+    const t = Date.now();
+    let cur = w.findIndex(x => x.開始 && t >= x.開始 && t <= x.終了);
+    const 今週あり = cur !== -1;
+    if (!今週あり) cur = 0;
+    const x = w[cur] || { 名前:'-', 期間:'', 予算:null, 使った:0, 残り:null };
+    $('今週名').textContent = (今週あり ? '今週　' : '') + x.名前 + '（' + 表示月 + '/' + x.期間.replace('〜', '〜' + 表示月 + '/') + '）';
+    $('今週残り').textContent = x.予算 === null ? '予算未設定' : yen(x.残り);
+    $('今週残り').classList.toggle('minus', x.残り !== null && x.残り < 0);
+    $('今週予算').textContent = x.予算 === null ? '-' : yen(x.予算);
+    $('今週使った').textContent = yen(x.使った);
+    const pc = x.予算 > 0 ? Math.max(0, Math.min(100, x.残り / x.予算 * 100)) : 0;
+    $('今週バー').style.width = (x.残り < 0 ? 100 : pc) + '%'; $('今週バー').className = x.残り < 0 ? 'over' : '';
+    $('週一覧').innerHTML = '<div class="fr head"><span>週</span><span>予算</span><span>使った</span><span>残り</span></div>'
+      + w.map((x, i) => '<div class="fr' + (今週あり && i === cur ? ' now' : '') + '"><span class="wk"><span>' + esc(x.名前) + '<small>' + esc(x.期間) + '</small></span></span>'
+        + '<span class="sm">' + (週編集中 ? '<input class="wb" inputmode="numeric" data-i="' + i + '" value="' + (x.予算 === null ? '' : Number(x.予算).toLocaleString()) + '">' : (x.予算 === null ? '-' : yen(x.予算))) + '</span>'
+        + '<span class="sm">' + yen(x.使った) + '</span>'
+        + '<span class="r' + (x.残り !== null && x.残り < 0 ? ' over' : '') + '">' + (x.残り === null ? '-' : yen(x.残り)) + '</span></div>').join('');
+    document.querySelectorAll('.wb').forEach(e => e.addEventListener('input', () => { const v = 数字だけ(e.value); e.value = v ? Number(v).toLocaleString() : ''; }));
+    // 使用クレカ（週ごと）
+    const C = (W.カード || []).filter(c => c.週.some(v => v));
+    // 行＝週、列＝カード（＋合計）。金額は円まで表示
+    const 合計列 = C.length > 1 && C.length <= 3;
+    const cols = C.length + (合計列 ? 1 : 0);
+    const gt = 'grid-template-columns:50px repeat(' + cols + ',minmax(0,1fr));font-size:11px';
+    const 金 = v => v ? yen(v) : '-';
+    const 週計 = i => C.reduce((s, c) => s + (c.週[i] || 0), 0);
+    const 月計 = c => c.週.reduce((s, v) => s + (v || 0), 0);
+    $('カード枠').innerHTML = C.length ? '<div class="h3"><span>週ごとのカード利用</span></div><div class="fukuro cardw">'
+      + '<div class="fr head" style="' + gt + '"><span>週</span>' + C.map(c => '<span class="cn">' + esc(c.名前) + '</span>').join('') + (合計列 ? '<span>合計</span>' : '') + '</div>'
+      + w.map((x, i) => '<div class="fr' + (今週あり && i === cur ? ' now' : '') + '" style="' + gt + '"><span class="wk"><span>' + esc(x.名前.replace('week', 'w')) + '<small>' + esc(x.期間 || '') + '</small></span></span>'
+        + C.map(c => '<span class="sm">' + 金(c.週[i]) + '</span>').join('') + (合計列 ? '<span class="r">' + 金(週計(i)) + '</span>' : '') + '</div>').join('')
+      + '<div class="fr tot" style="' + gt + '"><span>月計</span>' + C.map(c => '<span class="sm">' + 金(月計(c)) + '</span>').join('') + (合計列 ? '<span class="r">' + 金(C.reduce((s, c) => s + 月計(c), 0)) + '</span>' : '') + '</div>'
+      + '</div>' : '';
+  }
+  function 週予算編集(on) {
+    週編集中 = on; $('週編集エリア').classList.toggle('hidden', !on); $('週編集').classList.toggle('hidden', on); $('週msg').textContent = ''; if (data) 週を描く();
+  }
+  function 一律に入れる() {
+    const v = 数字だけ($('一律').value);
+    document.querySelectorAll('.wb').forEach(e => e.value = v ? Number(v).toLocaleString() : '');
+  }
+  function 週予算保存() {
+    const values = [...document.querySelectorAll('.wb')].map(e => 数字だけ(e.value));
+    $('週保存').disabled = true; $('週msg').textContent = '保存中…';
+    呼ぶ('アプリ_週予算を保存', 表示月, values).then(r => {
+      $('週保存').disabled = false; 週予算編集(false); 受け取る(r); $('週msg').textContent = '✓ スプシの週予算を更新しました';
+    }).catch(e => { $('週保存').disabled = false; $('週msg').textContent = e.message; });
+  }
+
+  // ---------- ③ カレンダー＋一覧 ----------
+  function カレンダーを描く() {
+    const y = Number(data.今月.年) || now.getFullYear(), m0 = 表示月 - 1, start = data.今月.週の始まり;
+    const first = new Date(y, m0, 1).getDay(), last = new Date(y, m0 + 1, 0).getDate();
+    const names = ['日','月','火','水','木','金','土'];
+    const byDay = {};
+    data.一覧.forEach(r => { if (r.日) byDay[r.日] = (byDay[r.日] || 0) + (Number(r.金額) || 0); });
+    let h = '';
+    for (let i = 0; i < 7; i++) h += '<div class="w">' + names[(start + i) % 7] + '</div>';
+    const blank = (first - start + 7) % 7;
+    for (let i = 0; i < blank; i++) h += '<div class="d out"></div>';
+    for (let d = 1; d <= last; d++) {
+      const isToday = y === now.getFullYear() && m0 === now.getMonth() && d === now.getDate();
+      h += '<div class="d' + (isToday ? ' today' : '') + (d === 選択日 ? ' sel' : '') + '" onclick="日を選ぶ(' + d + ')">' + d
+        + (byDay[d] ? '<small>' + Number(byDay[d]).toLocaleString() + '</small>' : '') + '</div>';
+    }
+    $('cal').innerHTML = h;
+  }
+  // 1回目のタップ：その日の明細を見る　2回目（選んでいる日をもう一度）：その日で記録
+  function 日を選ぶ(d) {
+    if (選択日 === d) { この日に記録(); return; }
+    選択日 = d; カレンダーを描く(); 一覧を描く();
+    const has = data.一覧.some(r => r.日 === d);
+    if (!has) この日に記録();
+  }
+  let 戻り先 = '';
+  function この日に記録() {
+    const y = Number(data.今月.年) || now.getFullYear();
+    新しく記録();
+    $('日付').value = y + '-' + pad(表示月) + '-' + pad(選択日); 日付表示();
+    戻り先 = '明細'; setTimeout(() => $('金額').focus(), 50);
+  }
+  function 並び(k) { 並び方 = k; ['新しい順','古い順'].forEach(x => $(x).classList.toggle('on', x === k)); 一覧を描く(); }
+  let 表示中の一覧 = [];
+  function 一覧を描く() {
+    表示中の一覧 = data.一覧.filter(r => !選択日 || r.日 === 選択日).sort((a, b) => {
+      if (!a.t !== !b.t) return a.t ? -1 : 1;
+      return 並び方 === '新しい順' ? b.t - a.t : a.t - b.t;
+    });
+    const total = 表示中の一覧.reduce((s, r) => s + (Number(r.金額) || 0), 0);
+    $('件数').textContent = (選択日 ? 表示月 + '/' + 選択日 + '　' : '') + 表示中の一覧.length + '件　合計 ' + yen(total);
+    $('全部').classList.toggle('hidden', !選択日);
+    $('一覧').innerHTML = 表示中の一覧.map((r, i) => '<div class="row tap" onclick="記録を直す(' + i + ')"><span class="dt">' + (r.日付 ? Number(r.日付.slice(5, 7)) + '/' + Number(r.日付.slice(8)) : '日付なし') + '</span><span class="i">' + esc(r.項目)
+      + (r.評価 === 'NG' ? '<span class="badge">NG</span>' : '')
+      + '<span class="sub">' + esc([r.内容, r.支払い方法].filter(Boolean).join('・')) + '</span></span><span class="a">' + yen(r.金額) + '</span><span class="go">›</span></div>').join('')
+      + (選択日 ? '<div class="row tap" onclick="この日に記録()" style="justify-content:center;opacity:.75">＋ ' + 表示月 + '/' + 選択日 + ' に記録する</div>' : '')
+      || '<div class="row">まだありません</div>';
+  }
+  function 明細を日付順に() {
+    $('sortbtn').disabled = true; $('sortbtn').textContent = '並べ替え中…';
+    const done = () => { $('sortbtn').disabled = false; $('sortbtn').textContent = 'スプシの明細を日付順にする'; };
+    呼ぶ('アプリ_日付順', 表示月).then(r => { 受け取る(r); done(); トースト('✓ スプシも日付順にしました'); }).catch(e => { done(); トースト(e.message); });
+  }
+
+  // ---------- ④ 記録（支出） ----------
+  let 直す中 = null;   // 直している記録（一覧の1件）
+  function 記録の種類(k) {
+    document.querySelectorAll('#記録の種類 button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    $('支出フォーム').classList.toggle('hidden', k !== '支出');
+    $('収入フォーム').classList.toggle('hidden', k !== '収入');
+    msg('');
+  }
+  function 新しく記録() {
+    if (直す中) 直すのをやめる(true);
+    $('日付').value = today(); 日付表示(); 戻り先 = '';
+    記録の種類('支出'); 切替('記録');
+  }
+  $('日付').value = today();
+  const 日付表示 = () => $('日付表示').textContent = (() => { const v = $('日付').value || today(); const d = new Date(v + 'T00:00:00'); return v.replace(/-/g, '/') + '（' + '日月火水木金土'[d.getDay()] + '）'; })();
+  $('日付').addEventListener('change', 日付表示); $('日付').addEventListener('input', 日付表示); 日付表示();
+  const 金額の値 = id => 数字だけ($(id).value);
+  ['金額', '収入金額'].forEach(id => $(id).addEventListener('input', () => { const v = 数字だけ($(id).value); $(id).value = v ? Number(v).toLocaleString() : ''; }));
+  function chips(id, list, toggle) {
+    $(id).innerHTML = list.map(v => '<button class="chip' + (v === 'NG' ? ' ng' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
+    $(id).querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const was = b.classList.contains('on');
+      $(id).querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      if (!(toggle && was)) { b.classList.add('on'); sel[id] = b.dataset.v; } else sel[id] = '';
+    });
+  }
+  function 選ぶ(id, v) {
+    sel[id] = '';
+    $(id).querySelectorAll('.chip').forEach(x => { const on = x.dataset.v === v; x.classList.toggle('on', on); if (on) sel[id] = v; });
+  }
+  function msg(t, cls, html) { $('msg').innerHTML = html ? t : esc(t); $('msg').className = 'msg ' + (cls || ''); }
+
+  // よく使う（この2か月の明細で、同じ「項目・内容・支払い方法」が2回以上あるもの）
+  function よく使うを描く() {
+    const list = [].concat((取出('月' + (now.getMonth() + 1), null) || {}).一覧 || [], (取出('月' + ((now.getMonth() + 11) % 12 + 1), null) || {}).一覧 || []);
+    const cnt = {};
+    const pay = {};
+    list.forEach(r => { if (!r.内容) return; const k = r.項目 + '\t' + r.内容; cnt[k] = (cnt[k] || 0) + 1; const p = pay[k] = pay[k] || {}; p[r.支払い方法] = (p[r.支払い方法] || 0) + 1; });
+    const top = Object.keys(cnt).filter(k => cnt[k] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6)
+      .map(k => k + '\t' + Object.keys(pay[k]).sort((a, b) => pay[k][b] - pay[k][a])[0]);
+    $('よく使う枠').classList.toggle('hidden', !top.length || !!直す中);
+    $('よく使う').innerHTML = top.map(k => { const p = k.split('\t'); return '<button class="chip tmpl" data-k="' + esc(k) + '">' + esc(p[1]) + '<small>' + esc(p[0]) + '</small></button>'; }).join('');
+    $('よく使う').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const p = b.dataset.k.split('\t'); $('内容').value = p[1]; 選ぶ('項目', p[0]); if (p[2]) 選ぶ('支払い方法', p[2]); $('金額').focus();
+    });
+  }
+
+  function 入力内容() { return { 日付:$('日付').value, 金額:金額の値('金額'), 内容:$('内容').value.trim(), 項目:sel.項目, 支払い方法:sel.支払い方法, 評価:sel.評価 }; }
+  function フォームを空に() {
+    $('金額').value = ''; $('内容').value = ''; 選ぶ('評価', '');
+  }
+  function 送信() {
+    const rec = 入力内容();
+    if (!(Number(rec.金額) > 0)) return msg('金額を入れてください', 'err');
+    if (!rec.項目) return msg('項目を選んでください', 'err');
+    if (rec.支払い方法) 保存('前回の支払い方法', rec.支払い方法);
+    $('btn').disabled = true; msg(直す中 ? '保存中…' : '記録中…');
+    const m = Number(rec.日付.slice(5, 7));
+    const p = 直す中 ? 呼ぶ('アプリ_支出を直す', 直す中, rec) : 呼ぶ('アプリ_支出を記録', rec);
+    const editing = 直す中;
+    p.then(r => {
+      $('btn').disabled = false;
+      受け取る(r);
+      if (editing) {
+        if (m !== Number(editing.月)) 保存('月' + m, null);
+        直すのをやめる(true); msg(''); 切替('明細'); トースト('✓ 記録を直しました');
+        return;
+      }
+      const x = r.今月.袋.項目.find(i => i.項目 === rec.項目);
+      フォームを空に();
+      msg(m + '月に記録しました 🌿' + (x ? '<br>' + esc(rec.項目) + 'の残り ' + yen(x.残り) : '') + '<a onclick="取り消す()">取り消す</a>', 'ok', true);
+      最後の記録 = Object.assign({ 月: m }, rec);
+      if (m !== 表示月) { 表示月 = m; 読む(); }
+      よく使うを描く();
+      if (戻り先 === '明細') { 戻り先 = ''; 切替('明細'); $('日付').value = today(); 日付表示(); トースト(m + '月に記録しました 🌿', '取り消す', 取り消す); }
+    }).catch(e => {
+      $('btn').disabled = false;
+      if (!editing && 通信エラー(e)) { 送信待ちに入れる(rec); フォームを空に(); msg('電波が弱いようです。記録はスマホに預かりました（つながったら自動で送ります）', 'ok'); return; }
+      msg(e.message, 'err');
+    });
+  }
+  let 最後の記録 = null;
+  function 取り消す() {
+    if (!最後の記録) return;
+    const rec = 最後の記録; 最後の記録 = null;
+    msg('取り消し中…');
+    呼ぶ('アプリ_支出を消す', rec).then(r => { 受け取る(r); msg('取り消しました', 'ok'); トースト('取り消しました'); }).catch(e => msg(e.message, 'err'));
+  }
+
+  // 記録を直す（カレンダーの一覧からタップ）
+  function 記録を直す(i) {
+    const r = 表示中の一覧[i]; if (!r) return;
+    記録の種類('支出'); 切替('記録');
+    直す中 = Object.assign({ 月: 表示月 }, r);
+    $('直すタイトル').classList.remove('hidden'); $('記録の種類').classList.add('hidden');
+    $('日付').value = r.日付 || today(); 日付表示();
+    $('金額').value = Number(r.金額).toLocaleString(); $('内容').value = r.内容;
+    選ぶ('項目', r.項目); 選ぶ('支払い方法', r.支払い方法); 選ぶ('評価', r.評価);
+    $('btn').textContent = '✓ 直した内容で保存する'; $('消す').classList.remove('hidden');
+    $('よく使う枠').classList.add('hidden');
+    msg('');
+  }
+  function 直すのをやめる(silent) {
+    直す中 = null;
+    $('直すタイトル').classList.add('hidden'); $('記録の種類').classList.remove('hidden');
+    $('btn').textContent = '✓ 支出を記録する'; $('消す').classList.add('hidden');
+    $('日付').value = today(); 日付表示(); フォームを空に();
+    選ぶ('支払い方法', 取出('前回の支払い方法', ''));
+    よく使うを描く();
+    if (!silent) 切替('明細');
+  }
+  function 記録を消す() {
+    if (!直す中) return;
+    if (!もう一度('消す')) return;
+    const old = 直す中;
+    $('消す').disabled = true; msg('消しています…');
+    呼ぶ('アプリ_支出を消す', old).then(r => { $('消す').disabled = false; 受け取る(r); 直すのをやめる(true); msg(''); 切替('明細'); トースト('記録を消しました'); })
+      .catch(e => { $('消す').disabled = false; msg(e.message, 'err'); });
+  }
+
+  // ---------- 送れなかった記録（電波が無い時） ----------
+  function 送信待ちに入れる(rec) { const q2 = 取出('送信待ち', []); q2.push(rec); 保存('送信待ち', q2); 送信待ちを描く(); }
+  function 送信待ちを描く() {
+    const q2 = 取出('送信待ち', []);
+    $('待ち枠').hidden = !q2.length;
+    $('待ち枠').innerHTML = q2.length ? '<div class="pending"><span>📮 まだスプシに送れていない記録が ' + q2.length + ' 件あります</span><button class="sub2" onclick="送信待ちを送る()">送る</button></div>' : '';
+  }
+  async function 送信待ちを送る() {
+    let q2 = 取出('送信待ち', []);
+    while (q2.length) {
+      try { 受け取る(await 呼ぶ('アプリ_支出を記録', q2[0])); q2.shift(); 保存('送信待ち', q2); }
+      catch (e) { if (!通信エラー(e)) { トースト('送れなかった記録：' + e.message); q2.shift(); 保存('送信待ち', q2); } else break; }
+    }
+    送信待ちを描く();
+    if (!q2.length) トースト('✓ 預かっていた記録を送りました');
+  }
+  window.addEventListener('online', () => { if (取出('送信待ち', []).length) 送信待ちを送る(); });
+
+  // ---------- ④ 記録（収入） ----------
+  let 収入直す中 = null;
+  function 収入で記録() { 新しく記録(); 記録の種類('収入'); 収入直すのをやめる(); $('収入月').value = String(表示月); }
+  for (let m = 1; m <= 12; m++) $('収入月').insertAdjacentHTML('beforeend', '<option value="' + m + '">' + m + '月</option>');
+  $('収入月').value = String(表示月);
+  function 収入を直す(i) {
+    const x = data.収入.一覧[i]; if (!x) return;
+    収入で記録();
+    収入直す中 = Object.assign({ 月: 表示月 }, x);
+    $('収入月').value = String(表示月); $('収入月').disabled = true;
+    $('収入金額').value = Number(x.金額).toLocaleString(); 選ぶ('収入項目', x.項目); 選ぶ('入金方法', x.入金方法);
+    $('収入btn').textContent = '✓ 直した内容で保存する'; $('収入消す').classList.remove('hidden');
+  }
+  function 収入直すのをやめる() {
+    収入直す中 = null; $('収入月').disabled = false; $('収入金額').value = '';
+    $('収入btn').textContent = '✓ 収入を記録する'; $('収入消す').classList.add('hidden');
+  }
+  function 収入送信() {
+    const rec = { 月: Number($('収入月').value), 金額: 金額の値('収入金額'), 項目: sel.収入項目, 入金方法: sel.入金方法 };
+    if (!(Number(rec.金額) > 0)) return msg('金額を入れてください', 'err');
+    if (!rec.項目) return msg('項目を選んでください', 'err');
+    $('収入btn').disabled = true; msg('記録中…');
+    const p = 収入直す中 ? 呼ぶ('アプリ_収入を直す', 収入直す中, rec) : 呼ぶ('アプリ_収入を記録', rec);
+    p.then(r => { $('収入btn').disabled = false; 表示月 = rec.月; 受け取る(r); 読む(); 収入直すのをやめる(); msg(''); 切替('残高'); トースト('✓ ' + rec.月 + '月の収入に記録しました'); })
+      .catch(e => { $('収入btn').disabled = false; msg(e.message, 'err'); });
+  }
+  function 収入を消す() {
+    if (!収入直す中 || !もう一度('収入消す')) return;
+    呼ぶ('アプリ_収入を直す', 収入直す中, null).then(r => { 受け取る(r); 収入直すのをやめる(); 切替('残高'); トースト('収入を消しました'); }).catch(e => msg(e.message, 'err'));
+  }
+
+  function カンマ(el) { const n = 数字だけ(el.value); el.value = n ? Number(n).toLocaleString() : ''; }
+
+  // ---------- 見るだけのページ ----------
+  let まとめ = null, まとめ読込中 = false, 解約も表示 = false;
+  const 読込 = '<div class="fr">読み込み中…</div>', 無し = t => '<div class="fr" style="display:block">' + t + '</div>';
+  function 見るページ(name) { 切替(name); まとめを読む(); }
+  function まとめを読む() {
+    if (まとめ) { 全部描く(); return; }
+    const c = 取出('まとめ', null);
+    if (c) { まとめ = c; 全部描く(); }
+    else ['固定一覧','特別一覧','年一覧','積立一覧','資産一覧','クレカ一覧'].forEach(id => $(id).innerHTML = 読込);
+    if (まとめ読込中) return;
+    まとめ読込中 = true;
+    呼ぶ('アプリ_まとめ').then(r => { まとめ = r; 保存('まとめ', r); まとめ読込中 = false; 全部描く(); })
+      .catch(e => { まとめ読込中 = false; if (!c) $('固定一覧').innerHTML = 無し(esc(e.message)); });
+  }
+  function 全部描く() { [固定費を描く, 特別費を描く, 年間を描く, 積立を描く, 資産を描く, クレカを描く].forEach(f => { try { f(); } catch (e) {} }); }
+  function 固定費を描く() {
+    const L = まとめ.固定費;
+    if (!L || L.エラー) { $('固定一覧').innerHTML = 無し('固定費内訳表が見つかりません'); return; }
+    const 解約 = x => /解約/.test(x.状態);
+    const on = L.filter(x => !解約(x)), off = L.filter(解約);
+    $('固定合計').textContent = yen(on.reduce((s, x) => s + (x.月額 || 0), 0));
+    $('固定件数').textContent = on.length;
+    const row = x => '<div class="fr' + (解約(x) ? ' off' : '') + '"><span class="wk"><span>' + esc(x.項目) + '<small>' + esc([x.内訳, x.契約先].filter(Boolean).join('・')) + '</small></span></span><span class="sm"></span><span class="sm">' + esc(x.支払い方法) + '</span><span class="r">' + yen(x.月額) + '</span></div>';
+    $('固定一覧').innerHTML = '<div class="fr head"><span>固定費</span><span></span><span>支払い</span><span>月額</span></div>'
+      + (on.map(row).join('') || 無し('まだ入力がありません')) + (解約も表示 ? off.map(row).join('') : '');
+    $('解約表示').textContent = 解約も表示 ? '解約済を隠す' : '解約済も表示（' + off.length + '件）';
+    $('解約表示').classList.toggle('hidden', off.length === 0);
+  }
+  function 特別費を描く() {
+    const T = まとめ.特別費;
+    if (!T || T.エラー) { $('特別一覧').innerHTML = 無し('特別費のシートが見つかりません'); return; }
+    if (T.年間) { $('特別予算').textContent = yen(T.年間.予算); $('特別実績').textContent = yen(T.年間.実績); const z = T.年間.残高; $('特別残り').textContent = yen(z); $('特別残り').classList.toggle('minus', z < 0); }
+    const m = T.月[表示月];
+    const head = '<div class="fr head"><span>内容</span><span>予算</span><span>実績</span><span>残り</span></div>';
+    $('特別追加').textContent = '＋ ' + 表示月 + '月の特別費を追加';
+    $('特別一覧').innerHTML = head + (m && m.明細.length ? m.明細.map((x, i) => '<div class="fr tap" onclick="特別費を入力(' + i + ')"><span class="wk"><span>' + esc(x.内容 || x.項目) + (x.済 ? '<b class="ok">✓済</b>' : '') + '<small>' + esc(x.内容 ? x.項目 : '') + '</small></span></span><span class="sm">' + yen(x.予算) + '</span><span class="sm">' + yen(x.実績) + '</span><span class="r' + (x.残高 < 0 ? ' over' : '') + '">' + yen(x.残高) + '</span></div>').join('')
+      + '<div class="fr tot"><span>合計</span><span class="sm">' + yen(m.予算) + '</span><span class="sm">' + yen(m.実績) + '</span><span class="r' + (m.残高 < 0 ? ' over' : '') + '">' + yen(m.残高) + '</span></div>' : 無し(表示月 + '月の特別費はありません'));
+    $('特別月別').innerHTML = '<div class="fr head"><span>月</span><span>予算</span><span>実績</span><span>残り</span></div>' + Object.keys(T.月).map(Number).sort((a, b) => a - b).map(k => { const x = T.月[k]; return '<div class="fr' + (k === 表示月 ? ' now' : '') + '" onclick="表示月=' + k + '; 読む()"><span>' + k + '月</span><span class="sm">' + yen(x.予算) + '</span><span class="sm">' + yen(x.実績) + '</span><span class="r' + (x.残高 < 0 ? ' over' : '') + '">' + yen(x.残高) + '</span></div>'; }).join('');
+  }
+  function 縦棒(id, series, colors, labels, cur, tap) {
+    const max = Math.max(1, ...series.flat().filter(v => typeof v === 'number' && v > 0));
+    $(id).innerHTML = labels.map((lb, i) => '<div class="mg' + (tap ? ' tap' : '') + (i === cur ? ' sel' : '') + '"' + (tap ? ' onclick="' + tap + '(' + i + ')"' : '') + '><div class="bars">' + series.map((sr, k) => { const v = sr[i]; return '<i class="' + (series.length === 1 ? 'one' + (i === cur ? ' now' : '') : '') + '" style="height:' + (v > 0 ? Math.max(2, v / max * 88) : 0) + 'px;' + (series.length > 1 ? 'background:' + colors[k] : '') + '"></i>'; }).join('') + '</div><span>' + lb + '</span></div>').join('');
+  }
+  function 積み上げ(id, series, colors, labels) {
+    const tot = labels.map((_, i) => series.reduce((s, sr) => s + (sr[i] > 0 ? sr[i] : 0), 0));
+    const max = Math.max(1, ...tot);
+    $(id).innerHTML = labels.map((lb, i) => '<div class="mg"><div class="stack">' + series.map((sr, k) => sr[i] > 0 ? '<i style="height:' + (sr[i] / max * 88) + 'px;background:' + colors[k % colors.length] + '"></i>' : '').join('') + '</div><span>' + lb + '</span></div>').join('');
+  }
+  function 年間を描く() {
+    const Y = まとめ.年間;
+    if (!Y || Y.エラー || !Y.収入) { $('年一覧').innerHTML = 無し('年間収支のシートが見つかりません'); return; }
+    const g = k => Y[k] ? Y[k].月 : Array(12).fill(null);
+    const sum = k => Y[k] ? (Y[k].合計 !== null ? Y[k].合計 : g(k).reduce((s, v) => s + (v || 0), 0)) : null;
+    $('年収入').textContent = yen(sum('収入')); $('年支出').textContent = yen(sum('支出')); $('年貯蓄').textContent = yen(sum('貯蓄'));
+    const 率 = Y.貯蓄率 && Y.貯蓄率.平均 !== null ? Y.貯蓄率.平均 : (sum('収入') ? sum('貯蓄') / sum('収入') : null);
+    $('年貯蓄率').textContent = 率 === null ? '' : '貯蓄率 ' + Math.round(率 * 100) + '%';
+    const labels = Array.from({length:12}, (_, i) => (i + 1) + '月');
+    縦棒('年グラフ', [g('収入'), g('支出'), g('貯蓄')], ['#A9BFA0','#D9A9A6','#9FB4C7'], labels);
+    $('年一覧').innerHTML = '<div class="fr head"><span>月</span><span>収入</span><span>支出</span><span>貯蓄</span></div>' + labels.map((lb, i) => {
+      const a = g('収入')[i], b = g('支出')[i], c = g('貯蓄')[i];
+      if (!a && !b && !c) return '';
+      return '<div class="fr' + (i + 1 === now.getMonth() + 1 ? ' now' : '') + '"><span>' + lb + '</span><span class="sm">' + yen(a) + '</span><span class="sm">' + yen(b) + '</span><span class="r' + (c < 0 ? ' over' : '') + '">' + yen(c) + '</span></div>';
+    }).join('');
+  }
+  function 積立を描く() {
+    const S = まとめ.積立;
+    if (!S || S.エラー) { $('積立一覧').innerHTML = 無し('積立のシートが見つかりません'); return; }
+    const card = (x, sub) => { const p = x.目標額 > 0 ? Math.min(100, (x.現在 || 0) / x.目標額 * 100) : 0;
+      return '<div class="goal"><div class="top"><span>' + esc(x.項目) + ' <small>' + esc(sub || '') + '</small></span><span>' + yen(x.現在) + ' <small>/ ' + yen(x.目標額) + '</small></span></div>'
+        + '<div class="wbar"><i style="width:' + p + '%"></i></div><div class="sub"><span>達成 ' + Math.round(p) + '%</span><span>' + (x.あと !== null && x.あと !== undefined ? '目標まであと ' + yen(x.あと) : '') + (x.毎月 ? '　毎月 ' + yen(x.毎月) : '') + '</span></div></div>'; };
+    const a = S.計画.map(x => card(x, x.目標日 ? '〜' + x.目標日 : '')).join(''), b = S.管理.map(x => card(x, x.シート) + (x.番号 ? '<button class="linkbtn" style="margin:-4px 0 14px;padding:8px;font-size:12px" onclick="積立の支出(\'' + q(x.シート) + '\',' + x.番号 + ',\'' + q(x.項目) + '\')">支出を記録・見る</button>' : '')).join('');
+    $('積立一覧').innerHTML = (a ? '<div class="h3"><span>積立計画表</span></div>' + a : '') + (b ? '<div class="h3"><span>積立管理シート</span></div>' + b : '') || 無し('まだ積立の入力がありません');
+  }
+  let 資産の月 = null;
+  function 資産の月を選ぶ(i) { 資産の月 = i; 資産を描く(); }
+  function 資産を描く() {
+    const A = まとめ.資産;
+    if (!A || A.エラー) { $('資産一覧').innerHTML = 無し('総資産のシートが見つかりません'); $('資産推移').innerHTML = ''; $('資産選択').innerHTML = ''; return; }
+    const T = A.総資産 || [];
+    const last = T.reduce((li, v, i) => v ? i : li, -1);
+    const cur = A.現在 !== null ? A.現在 : (last >= 0 ? T[last] : null);
+    $('資産現在').textContent = yen(cur); $('資産目標').textContent = yen(A.目標); $('資産あと').textContent = yen(A.あと !== null && A.あと !== undefined ? A.あと : (A.目標 && cur !== null ? Math.max(0, A.目標 - cur) : null));
+    const show = 資産の月 !== null ? 資産の月 : (last >= 0 ? last : 0);
+    縦棒('資産グラフ', [T], [], Array.from({length:12}, (_, i) => (i + 1) + '月'), show, '資産の月を選ぶ');
+    const 前 = i => i > 0 ? T[i - 1] : A.繰越;   // 1月は前年繰越とくらべる
+    const 差 = i => (T[i] && 前(i)) ? T[i] - 前(i) : null;
+    const 差表示 = d => d === null ? '-' : '<span class="' + (d < 0 ? 'over' : '') + '">' + (d > 0 ? '+' : '') + yen(d) + '</span>';
+    $('資産選択').innerHTML = '<span>' + (show + 1) + '月の総資産</span><span><b>' + yen(T[show]) + '</b> <small>' + (show === 0 ? '前年繰越比 ' : '前月比 ') + 差表示(差(show)) + '</small></span>';
+    $('資産一覧').innerHTML = '<div class="fr head"><span>項目（' + (show + 1) + '月）</span><span></span><span>' + (show === 0 ? '繰越比' : '前月比') + '</span><span>金額</span></div>' + A.項目.map(x => {
+      const v = x.月[show], p = show > 0 ? x.月[show - 1] : (x.繰越 !== undefined ? x.繰越 : null), diff = v !== null && p !== null ? v - p : null;
+      return '<div class="fr"><span>' + esc(x.項目) + '</span><span></span><span class="sm">' + (diff === null ? '-' : (diff > 0 ? '+' : '') + yen(diff)) + '</span><span class="r">' + yen(v) + '</span></div>';
+    }).join('');
+    $('資産推移').innerHTML = '<div class="fr head c3"><span>月</span><span>前月比</span><span>総資産</span></div>'
+      + (A.繰越 ? '<div class="fr c3 off" style="opacity:.7"><span>前年繰越</span><span class="sm"></span><span class="r">' + yen(A.繰越) + '</span></div>' : '') + T.map((v, i) => i > 11 ? '' :
+      '<div class="fr c3' + (i === show ? ' now' : '') + '" onclick="資産の月を選ぶ(' + i + '); window.scrollTo(0, 0)"><span>' + (i + 1) + '月</span><span class="sm">' + 差表示(差(i)) + '</span><span class="r">' + yen(v) + '</span></div>').join('');
+  }
+  function クレカを描く() {
+    const K = まとめ.クレカ;
+    if (!K || K.エラー || !K.月) { $('クレカ一覧').innerHTML = 無し('クレカ請求額のシートが見つかりません'); return; }
+    const cards = K.カード.map((n, i) => ({ n: n, i: i })).filter(c => c.n);
+    const cc = ['#9FB4C7','#D9A9A6','#E0C28F','#A9BFA0','#B9A9CC'];
+    const m = K.月[now.getMonth()] || {};
+    $('クレカ見出し').textContent = (now.getMonth() + 1) + '月のクレカ請求額';
+    $('クレカ今月').textContent = yen(m.合計); $('クレカ年間').textContent = yen(K.年間 && K.年間.合計); $('クレカ平均').textContent = yen(K.平均 && K.平均.合計);
+    $('クレカ凡例').innerHTML = cards.map(c => '<i style="background:' + cc[c.i % cc.length] + '"></i>' + esc(c.n)).join('');
+    積み上げ('クレカグラフ', cards.map(c => K.月.map(x => x.カード[c.i])), cards.map(c => cc[c.i % cc.length]), K.月.map(x => x.月));
+    if (!cards.length) { $('クレカ一覧').innerHTML = 無し('スプシのクレカ請求額シート6行目で、カードを選んでください'); return; }
+    $('クレカ一覧').innerHTML = '<div class="fr head c2"><span>月</span><span>合計</span></div>' + K.月.map((x, i) => {
+      if (!x.合計 && !x.カード.some(v => v)) return '';
+      return '<div class="fr c2' + (i === now.getMonth() ? ' now' : '') + '"><span class="wk"><span>' + esc(x.月) + '<small>' + cards.map(c => x.カード[c.i] ? esc(c.n) + ' ' + yen(x.カード[c.i]) : '').filter(Boolean).join('・') + '</small></span></span><span class="r">' + yen(x.合計) + '</span></div>';
+    }).join('') || 無し('まだ請求額がありません');
+  }
+
+  // ---------- リストのページ ----------
+  let リスト = {}, 今のリスト = '', リスト直す中 = null, 買う物だけ = false;
+  const リスト設定 = {
+    日用品: { 題: '🧺 日用品・値段くらべ', 色: '', 主: '品名', 追加: '＋ 品物を追加' },
+    医療費: { 題: '🏥 医療費', 色: 'rose', 主: '病院・薬局', 追加: '＋ 医療費を記録' },
+    頂いた物: { 題: '🎁 頂き物・贈り物', 色: 'lav', 主: '頂いた物', 追加: '＋ 頂いた物を記録' },
+    贈った物: { 題: '🎁 頂き物・贈り物', 色: 'lav', 主: '贈った物', 追加: '＋ 贈った物を記録' },
+    ふるさと: { 題: '🏡 ふるさと納税', 色: 'sand', 主: '自治体', 追加: '＋ 寄付を記録' }
+  };
+  // 積立の支出（「積立|①積立|1」のような名前で開く）
+  const 積立名 = {};
+  const 設定 = name => リスト設定[name] || (/^積立\|/.test(name) ? { 題: '🐷 ' + (積立名[name] || '積立') + 'の支出', 色: 'rose', 主: 'メモ', 追加: '＋ 支出を記録' }
+    : /^特別\|/.test(name) ? { 題: '✈️ ' + name.split('|')[1] + '月の特別費', 色: 'lav', 主: '内容', 追加: '＋ ' + name.split('|')[1] + '月の特別費を追加' } : {});
+  const リストの戻り先 = () => /^積立\|/.test(今のリスト) ? '積立' : /^特別\|/.test(今のリスト) ? '特別費' : 'メニュー';
+  function 積立の支出(シート, 番号, 名前) { const n = '積立|' + シート + '|' + 番号; 積立名[n] = 名前; リストを開く(n); }
+  // スプシとのやりとり：同じリストへの書き込みは1つずつ順番に送る。
+  // 画面は先に変えておき、スプシからの返事は「いちばん新しい操作の返事」だけ使う（古い返事で画面が戻らないように）
+  const リスト順番 = {}, リスト番号 = {};
+  function リストに反映(name, r) { リスト[name] = r; 保存('リスト:' + name, r); if (今のリスト === name && 今の画面 === 'リスト') リストを描く(); if (/^特別\|/.test(name)) 特別費を読み直す(); }
+  function リストに送る(name, fn, ...args) {
+    const n = リスト番号[name] = (リスト番号[name] || 0) + 1;
+    const p = (リスト順番[name] || Promise.resolve()).catch(() => {}).then(() => 呼ぶ(fn, ...args));
+    リスト順番[name] = p;
+    return p.then(r => { if (リスト番号[name] === n) リストに反映(name, r); return r; },
+      e => { if (リスト番号[name] === n) 呼ぶ('アプリ_リスト', name).then(r => { if (リスト番号[name] === n) リストに反映(name, r); }).catch(() => {}); throw e; });
+  }
+  function リストを開く(name) {
+    今のリスト = name; 切替('リスト');
+    const c = リスト[name] || 取出('リスト:' + name, null);
+    if (c) { リスト[name] = c; リストを描く(); } else { $('リスト上').innerHTML = ''; $('リスト本体').innerHTML = '<div class="row">読み込み中…</div>'; }
+    リストに送る(name, 'アプリ_リスト', name).catch(e => { if (!c) $('リスト本体').innerHTML = '<div class="row">' + esc(e.message) + '</div>'; });
+  }
+  // 特別費：特別費のページから、その月の表に追加・直す
+  function 特別費を読み直す() { 呼ぶ('アプリ_特別費').then(r => { if (!まとめ || !r) return; まとめ.特別費 = r; 保存('まとめ', まとめ); 特別費を描く(); }).catch(() => {}); }
+  function 特別費を入力(i) {
+    const name = '特別|' + 表示月, m = まとめ && まとめ.特別費 && まとめ.特別費.月[表示月];
+    const 行 = i === null || !m ? null : m.明細[i].行;
+    const 開く = L => { 今のリスト = name; const x = 行 === null ? null : L.行.filter(y => y.行 === 行)[0]; if (行 !== null && !x) { トースト('スプシから読み直しています。もう一度押してください'); return; } リストフォーム(x || null); };
+    const c = リスト[name] || 取出('リスト:' + name, null);
+    if (c) { リスト[name] = c; 開く(c); }
+    else トースト('読み込み中…');
+    リストに送る(name, 'アプリ_リスト', name).then(r => { if (!c) 開く(r); }).catch(e => トースト(e.message));
+  }
+  const 列 = (L, h) => L.見出し.indexOf(h);
+  const 値 = (x, h) => x[h] === undefined || x[h] === null ? '' : x[h];
+  const 金 = v => v === '' || v === null || v === undefined ? '' : yen(v);
+  const 短い日付 = s => s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8)) : s;
+  function リストを描く() {
+    const name = 今のリスト, L = リスト[name], S = 設定(name);
+    $('リスト戻る').textContent = '‹ ' + (リストの戻り先() === '積立' ? '積立' : 'メニュー');
+    const top = (L.まとめ || []).slice(0, 4).map(x => '<div>' + esc(x.ラベル) + ' <b>' + (/^-?\d+$/.test(x.値) && !/基準|上限/.test('') ? yen(x.値) : esc(x.値)) + '</b></div>').join('');
+    let tabs = '';
+    if (name === '頂いた物' || name === '贈った物') tabs = '<div class="seg"><button class="' + (name === '頂いた物' ? 'on' : '') + '" onclick="リストを開く(\'頂いた物\')">頂いた物</button><button class="' + (name === '贈った物' ? 'on' : '') + '" onclick="リストを開く(\'贈った物\')">贈った物</button></div>';
+    $('リスト上').innerHTML = '<div class="h3" style="margin-top:0"><span style="font-size:15px">' + S.題 + '</span></div>' + tabs
+      + (top ? '<div class="card big ' + S.色 + '"><div class="head" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-items:start">' + top + '</div></div>' : '');
+    let body = '';
+    if (name === '日用品') body = 日用品を描く(L);
+    else if (name === 'ふるさと') body = ふるさとを描く(L);
+    else body = 普通のリスト(L, name);
+    $('リスト本体').innerHTML = '<button class="linkbtn" style="margin:0 0 10px;background:var(--ink);color:#fff;border:0" onclick="リストに追加()">' + S.追加 + '</button>' + body;
+  }
+  function 普通のリスト(L, name) {
+    const S = 設定(name);
+    const rows = L.行.slice().sort((a, b) => String(値(b, '日付')).localeCompare(String(値(a, '日付'))));
+    if (!rows.length) return '<div class="row">まだありません</div>';
+    const checks = L.見出し.filter((h, i) => L.種類[i] === 'check');
+    return rows.map(x => {
+      const i = L.行.indexOf(x);
+      const subs = L.見出し.filter((h, k) => h && h !== '日付' && h !== S.主 && L.種類[k] !== 'check' && L.種類[k] !== 'formula' && L.種類[k] !== 'number' && 値(x, h) !== '').map(h => 値(x, h));
+      const amt = L.見出し.filter((h, k) => L.種類[k] === 'number' && 値(x, h) !== '');
+      return '<div class="row tap" onclick="リストを直す(' + i + ')"><span class="dt">' + esc(短い日付(値(x, '日付'))) + '</span><span class="i">' + esc(値(x, S.主) || '（名前なし）')
+        + checks.map(c => x[c] ? '<span class="ok">✓' + esc(c.replace(/済$/, '')) + '済</span>' : '<span class="tag">' + esc(c.replace(/済$/, '')) + 'まだ</span>').join('')
+        + '<span class="sub">' + esc(subs.join('・')) + '</span></span><span class="a">' + esc(amt.length ? 金(x[amt[0]]) : '') + (amt.length > 1 && x[amt[1]] ? '<span class="sub">' + esc(/補填/.test(amt[1]) ? '補填' : amt[1]) + ' ' + 金(x[amt[1]]) + '</span>' : '') + '</span><span class="go">›</span></div>';
+    }).join('');
+  }
+  function 日用品を描く(L) {
+    const ci = 列(L, '容量・個数'), cj = 列(L, '最安値');
+    const stores = L.見出し.slice(ci + 1, cj).filter(Boolean);
+    let rows = L.行.slice();
+    const buy = rows.filter(x => x.買う).length;
+    let h = '<div class="tools"><button class="chip' + (買う物だけ ? '' : ' on') + '" onclick="買う物だけ=false; リストを描く()">ぜんぶ（' + rows.length + '）</button><button class="chip' + (買う物だけ ? ' on' : '') + '" onclick="買う物だけ=true; リストを描く()">買う物だけ（' + buy + '）</button></div>';
+    if (買う物だけ) rows = rows.filter(x => x.買う);
+    const groups = {};
+    rows.forEach(x => { const g = 値(x, '分類') || 'その他'; (groups[g] = groups[g] || []).push(x); });
+    h += Object.keys(groups).map(g => '<div class="group">' + esc(g) + '</div>' + groups[g].map(x => {
+      const i = L.行.indexOf(x);
+      const prices = stores.map(s => ({ s: s, v: x[s] })).filter(p => typeof p.v === 'number');
+      const min = prices.length ? Math.min(...prices.map(p => p.v)) : null;
+      return '<div class="ck' + (x.買う ? '' : '') + '"><span class="box' + (x.買う ? ' on' : '') + '" onclick="チェック(' + i + ',\'買う\',' + !x.買う + ')">' + (x.買う ? '✓' : '') + '</span>'
+        + '<span class="i" onclick="リストを直す(' + i + ')"><b>' + esc(値(x, '品名') || '（品名なし）') + '</b>' + (値(x, '容量・個数') ? '<span class="tag">' + esc(値(x, '容量・個数')) + '</span>' : '')
+        + '<span class="sub">' + prices.map(p => (p.v === min ? '<span class="cheap">' + esc(p.s) + ' ' + yen(p.v) + '</span>' : esc(p.s) + ' ' + yen(p.v))).join('　') + (値(x, 'メモ') ? '　' + esc(値(x, 'メモ')) : '') + '</span></span>'
+        + '<span class="a">' + (min !== null ? yen(min) + '<small>' + esc(値(x, '最安のお店')) + '</small>' : '') + '</span></div>';
+    }).join('')).join('') || '<div class="row">' + (買う物だけ ? '買う物にチェックが付いていません' : 'まだ品物がありません') + '</div>';
+    return h;
+  }
+  function ふるさとを描く(L) {
+    const checks = L.見出し.filter((h, i) => L.種類[i] === 'check');
+    if (!L.行.length) return '<div class="row">まだありません</div>';
+    return L.行.map((x, i) => '<div class="ck"><span class="i" onclick="リストを直す(' + i + ')"><b>' + esc(値(x, '自治体') || '（自治体なし）') + '</b><span class="tag">' + esc(短い日付(値(x, '申込日'))) + '</span>'
+      + '<span class="sub">' + esc(値(x, '返礼品')) + '</span>'
+      + '<span class="flags">' + checks.map(c => '<button class="flag' + (x[c] ? ' on' : '') + '" onclick="event.stopPropagation(); チェック(' + i + ',\'' + q(c) + '\',' + !x[c] + ')">' + (x[c] ? '✓ ' : '') + esc(c.replace('申請書送付', '')) + '</button>').join('') + '</span></span>'
+      + '<span class="a">' + 金(値(x, '寄付額')) + '</span></div>').join('');
+  }
+  function チェック(i, field, on) {
+    const L = リスト[今のリスト], old = L.行[i];
+    if (!old.行) { トースト('保存中です。少し待ってから押してね'); return; }
+    const before = Object.assign({}, old, { [field]: !on });
+    old[field] = on; リストを描く();   // 先に画面を変える
+    リストに送る(今のリスト, 'アプリ_チェック', 今のリスト, before, field, on).catch(e => トースト(e.message));
+  }
+  // 入力フォーム（見出しから自動で作る）
+  function リストに追加() { リストフォーム(null); }
+  function リストを直す(i) { const x = リスト[今のリスト].行[i]; if (!x.行) { トースト('保存中です。少し待ってから押してね'); return; } リストフォーム(x); }
+  function リストフォーム(x) {
+    const L = リスト[今のリスト], S = 設定(今のリスト);
+    リスト直す中 = x;
+    $('リスト入力タイトル').textContent = x ? '直す' : S.追加.replace('＋ ', '');
+    $('リスト消す').classList.toggle('hidden', !x); $('リストmsg').textContent = '';
+    $('リストフォーム').innerHTML = L.見出し.map((h, k) => {
+      const kind = L.種類[k];
+      if (!h || kind === 'formula') return '';
+      const v = x ? 値(x, h) : (kind === 'date' ? today() : '');
+      const id = 'lf' + k, ラベル = (S.ラベル || {})[h] || h;
+      if (kind === 'check') return '<label class="fl"><span>' + esc(h) + '</span><input type="checkbox" id="' + id + '" style="width:22px;height:22px" ' + (x && x[h] ? 'checked' : '') + '></label>';
+      if (kind === 'date') return '<label class="fl"><span>' + esc(h) + '</span><input type="date" id="' + id + '" value="' + esc(v) + '"></label>';
+      if (kind === 'list') return '<label class="fl"><span>' + esc(ラベル) + '</span><select id="' + id + '"><option value="">（選ぶ）</option>' + (L.選択肢[k] || []).map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + (v && (L.選択肢[k] || []).indexOf(v) === -1 ? '<option selected>' + esc(v) + '</option>' : '') + '</select></label>';
+      if (kind === 'month') return '<label class="fl"><span>' + esc(ラベル) + '</span><input type="month" id="' + id + '" value="' + esc(v ? String(v).slice(0, 7) : (x ? '' : today().slice(0, 7))) + '"></label>';
+      if (kind === 'rate') return '<label class="fl"><span>' + esc(ラベル) + '</span><input type="text" inputmode="decimal" id="' + id + '" value="' + esc(v) + '" placeholder="例 0.5" autocomplete="off"><em>%</em></label>';
+      if (kind === 'number') return '<label class="fl"><span>' + esc(S.ラベル ? ラベル : (h.length > 6 ? h.slice(-6) : h)) + '</span><input type="text" inputmode="numeric" id="' + id + '" value="' + (v === '' ? '' : Number(v).toLocaleString()) + '" placeholder="0" oninput="const n=数字だけ(this.value); this.value=n?Number(n).toLocaleString():\'\'"><em>円</em></label>';
+      return '<label class="fl"><span>' + esc(ラベル) + '</span><input type="text" id="' + id + '" value="' + esc(v) + '" autocomplete="off"></label>';
+    }).join('') + (S.メモ ? '<div class="note">' + esc(S.メモ) + '</div>' : '');
+    切替('リスト入力');
+  }
+  function リストを保存() {
+    const L = リスト[今のリスト], rec = {};
+    L.見出し.forEach((h, k) => {
+      const el = $('lf' + k); if (!el) return;
+      const kind = L.種類[k];
+      rec[h] = kind === 'check' ? el.checked : kind === 'number' ? 数字だけ(el.value) : kind === 'rate' ? el.value.replace(/[^0-9.]/g, '') : el.value.trim();
+    });
+    const name = 今のリスト, old = リスト直す中;
+    // 先に画面に出す（スプシへの保存はうしろで続ける）
+    const local = {};
+    L.見出し.forEach((h, k) => { if (h in rec) local[h] = L.種類[k] === 'number' ? (rec[h] === '' ? '' : Number(rec[h])) : rec[h]; });
+    if (old) { const before = Object.assign({}, old); Object.assign(L.行.filter(y => y.行 === old.行)[0] || old, local); 送る(before); }
+    else { L.行.push(Object.assign({ 行: null }, local)); 送る(null); }
+    function 送る(before) {
+      (before ? リストに送る(name, 'アプリ_リストを直す', name, before, rec) : リストに送る(name, 'アプリ_リストに追加', name, rec))
+        .then(() => トースト('✓ スプシに保存しました')).catch(e => トースト('保存できませんでした：' + e.message));
+    }
+    戻る(name);
+  }
+  function リストを消す() {
+    if (!リスト直す中 || !もう一度('リスト消す')) return;
+    const name = 今のリスト, old = リスト直す中, L = リスト[name];
+    L.行 = L.行.filter(x => x !== old && x.行 !== old.行);
+    リストに送る(name, 'アプリ_リストを直す', name, Object.assign({}, old), null).then(() => トースト('消しました')).catch(e => トースト('消せませんでした：' + e.message));
+    戻る(name);
+  }
+  function 戻る(name) {
+    if (/^特別\|/.test(name)) {   // 特別費のページへ戻って、先に画面だけ変える
+      const T = まとめ && まとめ.特別費, mo = Number(name.split('|')[1]);
+      if (T) { const L = リスト[name]; const m = T.月[mo] = T.月[mo] || { 明細: [], 予算: 0, 実績: 0, 残高: 0 };
+        m.明細 = L.行.map(x => ({ 行: x.行, 内容: x.内容 || '', 項目: x.項目 || '', 予算: x.予算 === '' ? null : x.予算, 実績: x.実績 === '' ? null : x.実績, 残高: (Number(x.予算) || 0) - (Number(x.実績) || 0), 済: x.済 === true }));
+        m.予算 = m.明細.reduce((s, x) => s + (Number(x.予算) || 0), 0); m.実績 = m.明細.reduce((s, x) => s + (Number(x.実績) || 0), 0); m.残高 = m.予算 - m.実績; }
+      切替('特別費'); try { 特別費を描く(); } catch (e) {}
+    } else { 切替('リスト'); リストを描く(); }
+  }
+
+  // ---------- 起動 ----------
+  function 選択肢を出す(d) {
+    初期 = d;
+    chips('項目', d.項目); chips('支払い方法', d.支払い方法); chips('評価', d.評価, true);
+    chips('収入項目', d.収入項目); chips('入金方法', d.入金方法);
+    選ぶ('支払い方法', 取出('前回の支払い方法', ''));
+    よく使うを描く();
+    if (!直す中) { $('日付').value = today(); 日付表示(); }
+  }
+  function 家計簿を選びなおす() { 認証.選びなおす(); }
+  { const f = 認証.ファイル(); if (f) $('つないでいる').textContent = 'つないでいる家計簿：' + f.name; }
+  認証.始める();
+  const c0 = 取出('起動', null); if (c0) 選択肢を出す(c0);
+  呼ぶ('アプリ_起動').then(d => { 保存('起動', d); 選択肢を出す(d); }).catch(e => { if (!c0) msg(e.message, 'err'); });
+  読む();
+  送信待ちを描く();
+  if (取出('送信待ち', []).length) setTimeout(送信待ちを送る, 1500);
+  // 前月の明細も裏で読んでおく（よく使う用）
+  setTimeout(() => { const pm = (表示月 + 10) % 12 + 1; if (!取出('月' + pm, null)) 呼ぶ('アプリ_月', pm).then(r => { 保存('月' + pm, r); よく使うを描く(); }).catch(() => {}); }, 2500);
+</script>
+</body>
+</html>

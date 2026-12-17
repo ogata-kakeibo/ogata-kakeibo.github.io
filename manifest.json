@@ -1,0 +1,9 @@
+{
+  "name": "家計が整う家計簿",
+  "short_name": "家計簿",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF9F6",
+  "theme_color": "#F3EEE7",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
