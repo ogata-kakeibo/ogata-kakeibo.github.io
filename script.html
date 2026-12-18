@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>日付順ボタン 修正版スクリプト｜家計が整う家計簿</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#5E5753; --pale:#F3EEE7; --line:#E4DDD3; --bg:#FBF9F6; --sage:#9DB091; --accent:#C98C70; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New", sans-serif; line-height:1.8; }
+  header { background:var(--pale); border-bottom:1px solid var(--line); padding:16px; text-align:center; font-weight:700; letter-spacing:.05em; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:8px 0 4px; }
+  .lead { font-size:14px; margin:0 0 18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:14px 0; }
+  .step { display:inline-block; background:var(--sage); color:#fff; border-radius:999px; font-size:12px; font-weight:700; padding:2px 12px; margin-bottom:6px; }
+  .card h2 { font-size:16px; margin:2px 0 6px; }
+  .card ol { margin:4px 0 0; padding-left:1.4em; font-size:14px; }
+  .card li { margin:2px 0; }
+  kbd { background:var(--pale); border:1px solid var(--line); border-radius:6px; padding:0 6px; font-family:inherit; font-size:13px; }
+  .copy { display:block; width:100%; border:0; border-radius:999px; background:var(--ink); color:#fff; font:inherit; font-weight:700; font-size:17px; padding:16px; margin:10px 0 6px; cursor:pointer; }
+  .copy.done { background:var(--sage); }
+  .note { font-size:12px; opacity:.8; margin:4px 0 0; }
+  details { margin-top:10px; font-size:13px; }
+  pre { background:#f7f5f1; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.5; max-height:260px; overflow:auto; white-space:pre; }
+  .pc { background:#FFF6EC; border:1px solid #F0DCC4; border-radius:10px; padding:8px 12px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>🌿 家計が整う家計簿</header>
+<main>
+<h1>日付順ボタン 修正版スクリプト</h1>
+<p class="lead">行を追加したあとに「日付順」がうまく動かない不具合を直した、新しいスクリプトです。下の4ステップで入れ替えると直ります（5分ほど）。<b>これまで入力した記録はそのまま使えます。</b></p>
+<p class="pc">💻 パソコンで作業してください（スマホのアプリではスクリプトを開けません）。</p>
+
+<div class="card">
+  <span class="step">STEP 1</span>
+  <h2>コードをコピーする</h2>
+  <p style="margin:0;font-size:14px">下のボタンを押すだけで、新しいコードがまるごとコピーされます。</p>
+  <button class="copy" id="copyBtn">📋 コードをコピーする</button>
+  <p class="note">「コピーしました」と出たら STEP 2 へ。</p>
+  <details><summary>コードの中身を見る</summary><pre id="code">// ==========================================================
+//  変動費明細「日付順」並び替え（行追加・列追加に強い改良版）
+// ----------------------------------------------------------
+//  ・「日付順」と書かれたセルの左隣のチェックボックスを押すと動きます
+//  ・見出し行（日付／週数／項目／金額…）を自動で探すので、
+//    上に行を足しても、明細の行を増やしても動きます
+//  ・明細の最終行も自動で判定します（5〜50行目 → 何行でもOK）
+//  ・増やした行に「週数」の式やチェックボックスが無ければ自動で補います
+//  ・日付が空の行も消さずに、日付ありの行の後ろへ残します
+//  ・2026/12 修正：プルダウンにない値の行があっても、日付と項目がずれないように
+// ==========================================================
+ 
+// ボタンの目印になる文字（チェックボックスの右隣のセル）
+const 並び替えラベル = &#x27;日付順&#x27;;
+ 
+// 書き戻さない列（式が入っている列）
+const 触らない列 = [&#x27;週数&#x27;];
+ 
+ 
+// ==========================================
+// チェックボックスを押した時の処理
+// ==========================================
+function onEdit(e) {
+  if (!e || !e.range) return;
+ 
+  const range = e.range;
+ 
+  // 1マスだけ、かつチェックONの時だけ
+  if (range.getNumRows() !== 1 || range.getNumColumns() !== 1) return;
+  if (String(e.value).toUpperCase() !== &#x27;TRUE&#x27;) return;
+ 
+  // 右隣に「日付順」と書いてあるチェックボックスか確認
+  const sheet = range.getSheet();
+  if (range.getColumn() &gt;= sheet.getMaxColumns()) return;
+  const label = String(range.offset(0, 1).getDisplayValue()).trim();
+  if (label.indexOf(並び替えラベル) === -1) return;
+ 
+  const lock = LockService.getDocumentLock();
+  if (!lock.tryLock(10000)) return;
+ 
+  try {
+    日付順に並べる(sheet, range.getRow());
+  } catch (err) {
+    SpreadsheetApp.getActive().toast(String(err.message || err), &#x27;並び替えできませんでした&#x27;, 8);
+  } finally {
+    range.setValue(false); // 並び替え後、自動でチェックをOFF
+    lock.releaseLock();
+  }
+}
+ 
+ 
+// ==========================================
+// 日付順に並べる（本体）
+// ==========================================
+function 日付順に並べる(sheet, buttonRow) {
+  const blocks = 明細ブロックを探す(sheet, buttonRow || 1);
+  if (blocks.length === 0) {
+    throw new Error(&#x27;「日付」「項目」「金額」の見出し行が見つかりませんでした&#x27;);
+  }
+ 
+  // 書き戻す列の名前（1つ目の表の見出し順。週数は除く）
+  const fields = blocks[0].headers.filter(h =&gt; h !== &#x27;&#x27; &amp;&amp; 触らない列.indexOf(h) === -1);
+ 
+  // --- 全ブロックから読み込み ---
+  const dated = [];
+  const undated = [];
+ 
+  blocks.forEach(b =&gt; {
+    const values = sheet.getRange(b.firstRow, b.firstCol, b.numRows, b.width).getValues();
+    values.forEach(row =&gt; {
+      const rec = {};
+      fields.forEach(f =&gt; {
+        const i = b.headers.indexOf(f);
+        rec[f] = i === -1 ? &#x27;&#x27; : row[i];
+      });
+ 
+      if (!中身がある(rec)) return;
+ 
+      const d = rec[&#x27;日付&#x27;];
+      if (d instanceof Date &amp;&amp; !isNaN(d.getTime())) {
+        dated.push(rec);
+      } else {
+        undated.push(rec); // 日付なしは消さずに後ろへ
+      }
+    });
+  });
+ 
+  // 日付の古い順（同じ日付は元の順番のまま）
+  dated.sort((a, b) =&gt; a[&#x27;日付&#x27;].getTime() - b[&#x27;日付&#x27;].getTime());
+  const data = dated.concat(undated);
+ 
+  // --- 書き戻す値を、先に全部つくっておく ---
+  // （書き込みの途中で止まって、日付と項目がずれることがないように）
+  const plans = [];
+  let p = 0;
+  blocks.forEach(b =&gt; {
+    行の形を整える(sheet, b);
+    const rng = sheet.getRange(b.firstRow, b.firstCol, b.numRows, b.width);
+    const before = rng.getValues();
+    const beforeF = rng.getFormulas();
+    const after = before.map((row, r) =&gt; row.map((v, i) =&gt; {
+      const h = b.headers[i];
+      if (h === &#x27;&#x27; || 触らない列.indexOf(h) !== -1) return null;
+      const rec = data[p + r];
+      if (h === &#x27;入金済&#x27;) return rec ? rec[h] === true : false;
+      return rec &amp;&amp; rec[h] !== undefined ? rec[h] : &#x27;&#x27;;
+    }));
+    const back = before.map((row, r) =&gt; row.map((v, i) =&gt; beforeF[r][i] || v));
+    plans.push({ b: b, rng: rng, rules: rng.getDataValidations(), after: after, back: back });
+    p += b.numRows;
+  });
+
+  // --- 左の表 → 右の表の順に書き戻す ---
+  // プルダウンの項目名を後から変えた行があっても止まらないように、
+  // 書く間だけ入力規則を外して、書き終わったら必ず元に戻す
+  try {
+    plans.forEach(pl =&gt; pl.rng.clearDataValidations());
+    plans.forEach(pl =&gt; 列ごとに書く(sheet, pl.b, pl.after));
+  } catch (err) {
+    // 万一失敗したら、並び替える前の状態に戻す
+    try { plans.forEach(pl =&gt; 列ごとに書く(sheet, pl.b, pl.back)); } catch (e2) {}
+    throw err;
+  } finally {
+    plans.forEach(pl =&gt; pl.rng.setDataValidations(pl.rules));
+  }
+}
+
+
+// 週数（式）の列は飛ばして、1列ずつ書く
+function 列ごとに書く(sheet, b, values) {
+  b.headers.forEach((h, i) =&gt; {
+    if (h === &#x27;&#x27; || 触らない列.indexOf(h) !== -1) return;
+    const col = values.map(row =&gt; [row[i]]);
+    sheet.getRange(b.firstRow, b.firstCol + i, b.numRows, 1).setValues(col);
+  });
+}
+
+
+// ==========================================
+// 見出し行と、明細の範囲を自動で探す
+// ==========================================
+function 明細ブロックを探す(sheet, startRow) {
+  const lastRow = sheet.getLastRow();
+  const lastCol = sheet.getLastColumn();
+  const searchEnd = Math.min(lastRow, startRow + 30);
+  if (searchEnd &lt; startRow) return [];
+ 
+  const top = sheet.getRange(startRow, 1, searchEnd - startRow + 1, lastCol).getDisplayValues();
+ 
+  for (let r = 0; r &lt; top.length; r++) {
+    const row = top[r].map(v =&gt; String(v).trim());
+    const blocks = [];
+ 
+    for (let c = 0; c &lt; row.length; c++) {
+      if (row[c] !== &#x27;日付&#x27;) continue;
+ 
+      // 「日付」から右へ、空白セル or 次の「日付」まで見出しを集める
+      const headers = [];
+      for (let k = c; k &lt; row.length; k++) {
+        if (k &gt; c &amp;&amp; (row[k] === &#x27;&#x27; || row[k] === &#x27;日付&#x27;)) break;
+        headers.push(row[k]);
+      }
+      if (headers.indexOf(&#x27;項目&#x27;) === -1 || headers.indexOf(&#x27;金額&#x27;) === -1) continue;
+ 
+      blocks.push({
+        headerRow: startRow + r,
+        firstCol: c + 1,
+        width: headers.length,
+        headers: headers
+      });
+      c += headers.length - 1;
+    }
+ 
+    if (blocks.length &gt; 0) {
+      blocks.forEach(b =&gt; {
+        b.firstRow = b.headerRow + 1;
+        b.numRows = 明細の行数(sheet, b, lastRow);
+      });
+      return blocks.filter(b =&gt; b.numRows &gt; 0);
+    }
+  }
+  return [];
+}
+ 
+ 
+// 見出しの下から「明細の行」が続く所までを数える
+// （日付の入力規則／週数の式／入金済のチェックボックス／何か入力がある）
+function 明細の行数(sheet, b, lastRow) {
+  const maxRows = Math.max(lastRow, sheet.getMaxRows()) - b.headerRow;
+  if (maxRows &lt;= 0) return 0;
+ 
+  const rng = sheet.getRange(b.firstRow, b.firstCol, maxRows, b.width);
+  const values = rng.getValues();
+  const formulas = rng.getFormulas();
+  const rules = rng.getDataValidations();
+ 
+  const iDate = b.headers.indexOf(&#x27;日付&#x27;);
+  const iWeek = b.headers.indexOf(&#x27;週数&#x27;);
+  const iPaid = b.headers.indexOf(&#x27;入金済&#x27;);
+ 
+  // 途中に空っぽの行を足していても大丈夫なように、
+  // 明細らしい行が10行続けて無くなるまで下へ見ていく
+  let n = 0;
+  let gap = 0;
+  for (let r = 0; r &lt; maxRows; r++) {
+    const isRow =
+      rules[r][iDate] !== null ||
+      (iWeek !== -1 &amp;&amp; formulas[r][iWeek] !== &#x27;&#x27;) ||
+      (iPaid !== -1 &amp;&amp; rules[r][iPaid] !== null) ||
+      values[r].some(v =&gt; v !== &#x27;&#x27; &amp;&amp; v !== false);
+    if (isRow) {
+      n = r + 1;
+      gap = 0;
+    } else if (++gap &gt;= 10) {
+      break;
+    }
+  }
+  return n;
+}
+ 
+ 
+// 増やした行に「週数」の式やチェックボックスが無ければ補う
+function 行の形を整える(sheet, b) {
+  const iWeek = b.headers.indexOf(&#x27;週数&#x27;);
+  const iPaid = b.headers.indexOf(&#x27;入金済&#x27;);
+ 
+  if (iWeek !== -1) {
+    const rng = sheet.getRange(b.firstRow, b.firstCol + iWeek, b.numRows, 1);
+    const f = rng.getFormulasR1C1();
+    const tpl = f.map(x =&gt; x[0]).filter(x =&gt; x !== &#x27;&#x27;)[0];
+    if (tpl &amp;&amp; f.some(x =&gt; x[0] === &#x27;&#x27;)) {
+      rng.setFormulasR1C1(f.map(x =&gt; [x[0] === &#x27;&#x27; ? tpl : x[0]]));
+    }
+  }
+ 
+  if (iPaid !== -1) {
+    const rng = sheet.getRange(b.firstRow, b.firstCol + iPaid, b.numRows, 1);
+    const rules = rng.getDataValidations();
+    rules.forEach((x, r) =&gt; {
+      if (x[0] === null) rng.getCell(r + 1, 1).insertCheckboxes();
+    });
+  }
+}
+ 
+ 
+function 中身がある(rec) {
+  return Object.keys(rec).some(k =&gt; {
+    const v = rec[k];
+    return v !== &#x27;&#x27; &amp;&amp; v !== false &amp;&amp; v !== null &amp;&amp; v !== undefined;
+  });
+}
+</pre></details>
+</div>
+
+<div class="card">
+  <span class="step">STEP 2</span>
+  <h2>家計簿のスクリプト画面を開く</h2>
+  <ol>
+    <li>ご自分の家計簿のスプレッドシートを開きます。</li>
+    <li>上のメニューの「<b>拡張機能</b>」→「<b>Apps Script</b>」をクリックします。</li>
+    <li>新しいタブで開いた画面の左側にある「<b>コード.gs</b>」をクリックします。</li>
+  </ol>
+</div>
+
+<div class="card">
+  <span class="step">STEP 3</span>
+  <h2>古いコードを消して、貼り付ける</h2>
+  <ol>
+    <li>右側のコードが書いてある場所を1回クリックします。</li>
+    <li>全部選びます（Mac：<kbd>⌘</kbd>+<kbd>A</kbd>　Windows：<kbd>Ctrl</kbd>+<kbd>A</kbd>）。</li>
+    <li><kbd>delete</kbd>（Windowsは <kbd>Delete</kbd>）で消して、真っ白にします。</li>
+    <li>貼り付けます（Mac：<kbd>⌘</kbd>+<kbd>V</kbd>　Windows：<kbd>Ctrl</kbd>+<kbd>V</kbd>）。</li>
+    <li>上の<b>保存アイコン（💾）</b>を押し、「<b>ドライブに保存しました</b>」と出たら完了です。</li>
+  </ol>
+  <p class="note">※「承認が必要です」と出たときは、ご自分のアカウントを選んで「許可」を押してください。</p>
+</div>
+
+<div class="card">
+  <span class="step">STEP 4</span>
+  <h2>動くか確かめる</h2>
+  <p style="margin:0;font-size:14px">家計簿のタブに戻り、月のシートの「<b>日付順</b>」のチェックボックスを押します。数秒で日付の順に並び替わればOKです🌿</p>
+</div>
+
+<div class="card">
+  <h2>💡 行を増やすときのコツ</h2>
+  <p style="margin:0;font-size:14px">明細の<b>途中の行</b>で右クリック →「上に1行挿入」または「下に1行挿入」で増やすのがいちばん確実です。</p>
+</div>
+</main>
+<script>
+const btn = document.getElementById('copyBtn');
+const code = document.getElementById('code').textContent;
+function done(ok) {
+  btn.textContent = ok ? '✓ コピーしました' : 'コピーできませんでした。下の「コードの中身を見る」から手動でコピーしてください';
+  btn.classList.toggle('done', ok);
+  if (ok) setTimeout(() => { btn.textContent = '📋 もう一度コピーする'; btn.classList.remove('done'); }, 4000);
+}
+function fallback() {
+  const ta = document.createElement('textarea');
+  ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta); done(ok);
+}
+btn.addEventListener('click', () => {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(() => done(true), fallback);
+  } else { fallback(); }
+});
+</script>
+</body>
+</html>
