@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アプリの使い方｜家計が整う家計簿</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#5E5753; --pale:#F3EEE7; --line:#E4DDD3; --bg:#FBF9F6; --sage:#9DB091; --accent:#C98C70; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New", sans-serif; line-height:1.8; }
+  header { background:var(--pale); border-bottom:1px solid var(--line); padding:16px; text-align:center; font-weight:700; letter-spacing:.05em; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:8px 0 4px; }
+  .lead { font-size:14px; margin:0 0 18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:14px 0; }
+  .step { display:inline-block; background:var(--sage); color:#fff; border-radius:999px; font-size:12px; font-weight:700; padding:2px 12px; margin-bottom:6px; }
+  .card h2 { font-size:16px; margin:2px 0 6px; }
+  .card ol { margin:4px 0 0; padding-left:1.4em; font-size:14px; }
+  .card li { margin:2px 0; }
+  kbd { background:var(--pale); border:1px solid var(--line); border-radius:6px; padding:0 6px; font-family:inherit; font-size:13px; }
+  .copy { display:block; width:100%; border:0; border-radius:999px; background:var(--ink); color:#fff; font:inherit; font-weight:700; font-size:17px; padding:16px; margin:10px 0 6px; cursor:pointer; }
+  .copy.done { background:var(--sage); }
+  .note { font-size:12px; opacity:.8; margin:4px 0 0; }
+  details { margin-top:10px; font-size:13px; }
+  pre { background:#f7f5f1; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.5; max-height:260px; overflow:auto; white-space:pre; }
+  .pc { background:#FFF6EC; border:1px solid #F0DCC4; border-radius:10px; padding:8px 12px; font-size:13px; }
+
+  .warn { background:#FDF0EE; border:1px solid #EFCFC9; border-radius:10px; padding:10px 14px; font-size:13px; margin:14px 0; }
+  .card p, .card ul { font-size:14px; margin:4px 0; }
+  .card ul { padding-left:1.3em; }
+  .toc { font-size:13px; display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  .toc a { background:#fff; border:1px solid var(--line); border-radius:999px; padding:2px 12px; color:var(--ink); text-decoration:none; }
+  .sec { font-size:17px; margin:30px 0 4px; padding-left:10px; border-left:4px solid var(--accent); }
+  .tag { display:inline-block; background:var(--pale); border:1px solid var(--line); border-radius:6px; padding:0 6px; font-size:13px; font-weight:700; }
+  .open { display:block; text-align:center; text-decoration:none; border-radius:999px; background:var(--ink); color:#fff; font-weight:700; font-size:17px; padding:14px; margin:14px 0 6px; }
+  dl.qa dt { font-weight:700; font-size:14px; margin-top:12px; }
+  dl.qa dt::before { content:"Q. "; color:var(--accent); }
+  dl.qa dd { margin:2px 0 0; font-size:14px; }
+  dl.qa dd::before { content:"A. "; color:var(--sage); font-weight:700; }
+  footer { text-align:center; font-size:12px; opacity:.7; padding:20px; }
+  footer a { color:var(--ink); }
+
+</style>
+</head>
+<body>
+<header>🌿 家計が整う家計簿</header>
+<main>
+<h1>スマホアプリの使い方</h1>
+<p class="lead">スマホから記録すると、ご自分の家計簿（スプレッドシート）にそのまま書き込まれるアプリです。<b>最初の設定は1回だけ、3分ほど</b>で終わります。</p>
+<div class="toc"><a href="#setup">はじめの設定</a><a href="#home">ホーム画面に追加</a><a href="#use">使い方</a><a href="#qa">よくある質問</a></div>
+
+<div class="warn">⚠️ <b>InstagramやLINEの中でリンクを開くと、Googleのログインができません。</b><br>右上の「…」などから<b>「Safariで開く」</b>（Androidは<b>「Chromeで開く」</b>）を選んでから進めてください。</div>
+
+<h2 class="sec" id="setup">はじめの設定</h2>
+
+<div class="card">
+  <span class="step">準備</span>
+  <h2>家計簿をご自分のドライブにコピーしておく</h2>
+  <p>購入時にお届けしたリンクから、家計簿のスプレッドシートを<b>ご自分のGoogleドライブにコピー</b>しておいてください。アプリはこのコピーに記録を書き込みます。</p>
+</div>
+
+<div class="card">
+  <span class="step">STEP 1</span>
+  <h2>アプリを開いて、Googleでログイン</h2>
+  <a class="open" href="./">アプリを開く</a>
+  <ol>
+    <li><span class="tag">Google でログイン</span> を押します。</li>
+    <li>家計簿をコピーしたGoogleアカウントを選びます。</li>
+    <li>確認の画面が出たら「続行」「許可」を押します。</li>
+  </ol>
+  <p class="note">このアプリが見られるのは、次のSTEPで選んだ家計簿のファイルだけです。ほかのファイルやメールは見られません。</p>
+</div>
+
+<div class="card">
+  <span class="step">STEP 2</span>
+  <h2>使う家計簿を選ぶ</h2>
+  <ol>
+    <li><span class="tag">家計簿を選ぶ</span> を押します。</li>
+    <li>ファイルの一覧から、コピーした家計簿を選んで「選択」を押します。<br><small>見つからないときは、上の検索欄に「家計簿」と入れて🔍を押してください。</small></li>
+    <li>残高の画面が出たら設定は完了です🌿</li>
+  </ol>
+  <p class="note">選ぶのは最初の1回だけです。次からはアプリを開くだけで、この家計簿につながります。</p>
+</div>
+
+<h2 class="sec" id="home">ホーム画面に追加する（おすすめ）</h2>
+<div class="card">
+  <p>ホーム画面にアイコンを置いておくと、ふつうのアプリのようにすぐ開けます。</p>
+  <h2>iPhone（Safari）</h2>
+  <ol>
+    <li>アプリを開いた状態で、画面下の共有ボタン（□に↑のマーク）を押します。</li>
+    <li>「ホーム画面に追加」を選び、右上の「追加」を押します。</li>
+  </ol>
+  <h2 style="margin-top:12px">Android（Chrome）</h2>
+  <ol>
+    <li>アプリを開いた状態で、右上の「︙」を押します。</li>
+    <li>「ホーム画面に追加」を選び、「追加」を押します。</li>
+  </ol>
+</div>
+
+<h2 class="sec" id="use">使い方</h2>
+<p class="lead" style="margin-bottom:0">画面の左にあるタブで、ページを切り替えます。</p>
+
+<div class="card">
+  <h2>💰 残高</h2>
+  <ul>
+    <li>今月のやりくり費の「予算・使った・残り」と、項目ごとの残りが見られます。</li>
+    <li>項目をタップすると、その項目で記録する画面が開きます。</li>
+    <li>下には今月の収入と固定費が出ます。<span class="tag">＋ 収入を記録</span> から収入も記録できます。</li>
+    <li>上の ‹ › で月を切り替えられます。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>✎ 記録する</h2>
+  <ul>
+    <li>右下の <span class="tag">✎ 記録</span> か、左の「記録」タブから開きます。</li>
+    <li>日付・金額・内容を入れて、項目と支払い方法を選び、<span class="tag">✓ 支出を記録する</span> を押すと家計簿に書き込まれます。</li>
+    <li>支払い方法は前回のものを覚えています。何度も記録した内容は「よく使う」に出るので、タップするだけで入力できます。</li>
+    <li>まちがえたときは、記録した直後に出る「取り消す」で元に戻せます。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>📅 カレンダー</h2>
+  <ul>
+    <li>その月の記録が日ごとに見られます。日付をタップすると、その日の記録だけが出ます。</li>
+    <li>記録をタップすると、直したり消したりできます。消すときは、ボタンを2回押します（まちがって消さないため）。</li>
+    <li><span class="tag">スプシの明細を日付順にする</span> を押すと、家計簿の明細が日付の順に並びます。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>📆 週予算</h2>
+  <ul>
+    <li>家計簿に週予算を入れている月は、「週予算」タブが出ます。</li>
+    <li>今週の残りと、週ごとの残りが見られます。<span class="tag">週予算を決める</span> からアプリで決めることもできます。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>🧺 買い物</h2>
+  <ul>
+    <li>家計簿の「日用品・値段くらべ」が開きます。買う物にチェックを入れておくと、お店で見ながら買い物できます。</li>
+    <li>お店ごとの値段を入れておくと、いちばん安いお店がわかります。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>☰ メニュー</h2>
+  <ul>
+    <li>医療費・頂き物と贈り物・ふるさと納税・特別費を記録できます。</li>
+    <li>クレカ請求額・年間収支・総資産を見られます。</li>
+    <li><span class="tag">↻ スプシから読み直す</span>：パソコンで家計簿を直したあとは、これを押すとアプリに反映されます。</li>
+    <li><span class="tag">⚙︎ 家計簿を選びなおす</span>：つなぐ家計簿を変えたいときに使います。</li>
+  </ul>
+</div>
+
+<h2 class="sec" id="qa">よくある質問</h2>
+<div class="card">
+<dl class="qa">
+  <dt>パソコンで家計簿を直したのに、アプリに出てきません。</dt>
+  <dd>メニューの一番下にある <span class="tag">↻ スプシから読み直す</span> を押してください。</dd>
+  <dt>電波が悪いところで記録したらどうなりますか？</dt>
+  <dd>送れなかった記録はスマホに残ります。画面の上に「📮 まだスプシに送れていない記録が○件あります」と出ていたら、電波のよいところで <span class="tag">送る</span> を押してください。</dd>
+  <dt>ほかの人に家計簿を見られることはありますか？</dt>
+  <dd>ありません。アプリはご自分のスマホの中だけで動き、記録はご自分のGoogleドライブの家計簿に直接書き込まれます。こちら（販売者）に家計簿の中身が届くことはありません。</dd>
+  <dt>「家計簿を選ぶ」の一覧に家計簿が出てきません。</dt>
+  <dd>STEP 1でログインしたアカウントと、家計簿をコピーしたアカウントが同じか確かめてください。違うときは、メニューの <span class="tag">⚙︎ 家計簿を選びなおす</span> からやり直せます。</dd>
+  <dt>ログインの画面が出て先に進めません。</dt>
+  <dd>InstagramやLINEの中で開いているかもしれません。SafariかChromeで開きなおしてください。</dd>
+  <dt>家族と一緒に使えますか？</dt>
+  <dd>家計簿のスプレッドシートを家族に「編集者」として共有すると、家族のスマホからも同じ家計簿に記録できます。家族のスマホでも、このページの設定をしてください。</dd>
+</dl>
+</div>
+
+<a class="open" href="./">アプリを開く</a>
+</main>
+<footer><a href="privacy.html">プライバシーポリシー</a></footer>
+</body>
+</html>
