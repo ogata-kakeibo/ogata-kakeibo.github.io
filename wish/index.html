@@ -42,7 +42,7 @@ h1{font-family:"Shippori Mincho",serif;font-size:26px;margin:0;letter-spacing:.0
 .meta .p3{background:var(--rosep);color:#B07468}.meta .p2{background:var(--sand);color:#9C7F4A}.meta .p1{background:var(--blue);color:#6F7E8F}
 .price{text-align:right;font-size:15px;font-weight:700;white-space:nowrap}
 .mini{height:5px;border-radius:9px;background:#F1EAE0;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;background:#E2C08A}
-.saved{font-size:11px;color:var(--sub);margin-top:2px}
+.saved{font-size:11px;color:var(--sub);margin-top:4px;white-space:pre-wrap;word-break:break-all}
 .empty{text-align:center;color:var(--sub);font-size:14px;line-height:1.9;padding:40px 10px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:linear-gradient(180deg,#6A5A50,#4A3E37);color:#FBF1E0;font:inherit;font-weight:700;font-size:16px;padding:15px 38px;box-shadow:0 8px 20px rgba(60,45,35,.3);letter-spacing:.1em}
 .sheet{position:fixed;inset:0;background:rgba(60,45,35,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -71,11 +71,8 @@ textarea{min-height:64px;resize:vertical}
 <div class="wrap">
   <div class="top"><div class="kick">My Wish List</div><h1 id="ttl">2027年 叶えたいこと</h1></div>
   <div class="sum">
-    <div class="row">欲しいもの合計<b id="sTotal">0円</b></div>
-    <div class="row">叶えた<b id="sDone">0円</b></div>
-    <div class="row">あと<b id="sLeft">0円</b></div>
     <div class="bar"><i id="sBar"></i></div>
-    <div class="pct">叶えた数 <b id="sCnt">0</b>/ <span id="sAll">0</span>個</div>
+    <div class="pct" style="margin-top:2px">叶えた数 <b id="sCnt">0</b>/ <span id="sAll">0</span>個</div>
   </div>
   <div class="tabs"><button data-f="todo" class="on">まだ</button><button data-f="done">叶えた</button><button data-f="all">すべて</button></div>
   <div id="list"></div>
@@ -86,13 +83,11 @@ textarea{min-height:64px;resize:vertical}
 
 <div class="sheet" id="ed"><div class="panel">
   <h2 id="edT">欲しいもの・やりたいこと</h2>
-  <label>なにを？</label><input id="fN" placeholder="例）新しいお財布／家族で旅行">
-  <label>だいたいの値段（円）</label><input id="fP" inputmode="numeric" placeholder="例）30000">
-  <label>どれくらい欲しい？</label><div class="chips" id="fR"><button data-v="3">★★★ 絶対</button><button data-v="2">★★ できれば</button><button data-v="1">★ いつか</button></div>
+  <label>なにを？</label><input id="fN" placeholder="例）家族で旅行／早起きを習慣に">
+  <label>どれくらい叶えたい？</label><div class="chips" id="fR"><button data-v="3">★★★ ぜったい</button><button data-v="2">★★ できれば</button><button data-v="1">★ いつか</button></div>
   <label>いつまでに？</label><div class="chips" id="fM"></div>
   <label>カテゴリ</label><div class="chips" id="fC"></div>
-  <label>これまでに貯めた額（円）</label><div class="addsave"><input id="fS" inputmode="numeric" placeholder="0"><button id="fSadd" type="button">＋1,000</button></div>
-  <label>メモ・URL</label><textarea id="fMemo" placeholder="お店・色・サイズなど"></textarea>
+  <label>メモ・URL</label><textarea id="fMemo" placeholder="思いついたこと・URLなど"></textarea>
   <div class="btns"><button class="del" id="fDel">削除</button><button class="cancel" id="fX">とじる</button><button class="save" id="fOK">保存</button></div>
 </div></div>
 
@@ -106,7 +101,7 @@ textarea{min-height:64px;resize:vertical}
 
 <script>
 const KEY='wish2027';
-const CATS=['🎀 自分','👨‍👩‍👧 家族','🏠 暮らし','✈️ 体験','🎁 ご褒美','💰 貯金'];
+const CATS=['🎀 欲しい','✈️ 行きたい','🌷 やりたい','✨ なりたい','👨‍👩‍👧 家族と','🏠 暮らし'];
 const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月').concat(['いつか']);
 let D=JSON.parse(localStorage.getItem(KEY)||'[]'),F='todo',cur=null;
 const $=id=>document.getElementById(id), yen=n=>(+n||0).toLocaleString('ja-JP')+'円', num=s=>+String(s||'').replace(/[^\d]/g,'')||0;
@@ -117,31 +112,28 @@ chips($('fM'),MONTHS);chips($('fC'),CATS);
 document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(!on)b.classList.add('on')}));
 const pick=(g)=>{const b=$(g).querySelector('.on');return b?b.dataset.v:''}, setPick=(g,v)=>$(g).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
 function render(){
-  const tot=D.reduce((a,x)=>a+x.p,0),dn=D.filter(x=>x.d),dv=dn.reduce((a,x)=>a+x.p,0);
-  $('sTotal').textContent=yen(tot);$('sDone').textContent=yen(dv);$('sLeft').textContent=yen(tot-dv);
+  const dn=D.filter(x=>x.d);
   $('sCnt').textContent=dn.length;$('sAll').textContent=D.length;$('sBar').style.width=(D.length?dn.length/D.length*100:0)+'%';
   let L=D.map((x,i)=>({...x,i})).filter(x=>F=='all'||(F=='done'?x.d:!x.d));
   const mi=m=>{const k=MONTHS.indexOf(m);return k<0?99:k};
   L.sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
   if(!L.length){$('list').innerHTML=`<div class="empty">${F=='done'?'叶えたものがここに並びます✨':'欲しいもの・やりたいことを<br>「＋ 追加する」から入れてみましょう🕊️'}</div>`;return}
-  $('list').innerHTML=L.map(x=>{const s=Math.min(x.s||0,x.p||0),pc=x.p?s/x.p*100:0;
+  $('list').innerHTML=L.map(x=>{
    return `<div class="item${x.d?' done':''}" data-i="${x.i}"><div class="chk" data-c="1">${x.d?'✓':''}</div>
    <div class="body"><div class="name">${esc(x.n)}</div><div class="meta">${x.r?`<span class="p${x.r}">${'★'.repeat(x.r)}</span>`:''}${x.m?`<span>${esc(x.m)}</span>`:''}${x.c?`<span>${esc(x.c)}</span>`:''}</div>
-   ${(!x.d&&x.p&&x.s)?`<div class="mini"><i style="width:${pc}%"></i></div><div class="saved">貯めた ${yen(s)}／あと ${yen(x.p-s)}</div>`:''}</div>
-   <div class="price">${x.p?yen(x.p):''}</div></div>`}).join('');
+   ${x.memo?`<div class="saved">${esc(x.memo)}</div>`:''}</div></div>`}).join('');
 }
 $('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const i=+it.dataset.i;
   if(e.target.closest('[data-c]')){D[i].d=!D[i].d;if(D[i].d){D[i].dt=Date.now();toast()}save();return}open(i)});
-function open(i){cur=i;const x=i==null?{n:'',p:0,r:0,m:'',c:'',s:0,memo:''}:D[i];
+function open(i){cur=i;const x=i==null?{n:'',r:0,m:'',c:'',memo:''}:D[i];
   $('edT').textContent=i==null?'欲しいもの・やりたいこと':'編集する';
-  $('fN').value=x.n;$('fP').value=x.p||'';$('fS').value=x.s||'';$('fMemo').value=x.memo||'';
+  $('fN').value=x.n;$('fMemo').value=x.memo||'';
   setPick('fR',x.r||'');setPick('fM',x.m||'');setPick('fC',x.c||'');$('fDel').style.display=i==null?'none':'';
   $('ed').classList.add('on');if(i==null)setTimeout(()=>$('fN').focus(),250)}
 $('add').onclick=()=>open(null);
 $('fX').onclick=()=>$('ed').classList.remove('on');
-$('fSadd').onclick=()=>{$('fS').value=num($('fS').value)+1000};
 $('fOK').onclick=()=>{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
-  const x={n,p:num($('fP').value),r:+pick('fR')||0,m:pick('fM'),c:pick('fC'),s:num($('fS').value),memo:$('fMemo').value.trim()};
+  const x={n,r:+pick('fR')||0,m:pick('fM'),c:pick('fC'),memo:$('fMemo').value.trim()};
   if(cur==null)D.push({...x,d:false,t:Date.now()});else D[cur]={...D[cur],...x};$('ed').classList.remove('on');save()};
 $('fDel').onclick=()=>{if(confirm('「'+D[cur].n+'」を削除しますか？')){D.splice(cur,1);$('ed').classList.remove('on');save()}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');F=b.dataset.f;render()});
