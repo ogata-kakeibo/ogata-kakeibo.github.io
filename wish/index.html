@@ -11,81 +11,95 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<script>if(/dark/.test(location.hash))document.documentElement.className="dk"</script>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#5B4D45;--sub:#A3948A;--faint:#E3D8CC;--line:#F0E8DE;--rose:#D9A3A0;--rosep:#F8E9E6;--gold:#C29A57;--cream:#FFFCF7}
+:root{--bg:#F7F2EA;--paper:#FFFDF8;--ink:#3F3631;--sub:#9C8F82;--faint:#E4DACB;--line:#ECE3D6;--gold:#B8955A;--gold2:#D9BD86;--hero:#FFFDF8;--heroInk:#3F3631;--heroSub:#9C8F82}
+body.dark{--hero:#3B312C;--heroInk:#F4E9D6;--heroSub:#BFAE97}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
 html,body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
-body{min-height:100vh;background:#FBF5EE radial-gradient(#EFD9C9 1px,transparent 1.2px) 0 0/22px 22px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-.wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 0}
-.hero{background:var(--cream);border-radius:30px;padding:22px 20px 20px;box-shadow:0 10px 30px rgba(170,120,90,.12);display:flex;align-items:center;gap:18px;position:relative}
-.hero:before{content:"";position:absolute;inset:7px;border:1px dashed #EBCFC4;border-radius:24px;pointer-events:none}
-.ring{flex:0 0 120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--gold) var(--p,0%),#F3E9DD 0)}
-.ring>div{width:96px;height:96px;border-radius:50%;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring b{font-family:"Shippori Mincho",serif;font-size:30px;line-height:1}.ring b small{font-size:15px;color:var(--sub)}
-.ring span{font-size:11px;color:var(--sub);margin-top:4px}
-.ttl .k{font-size:12px;color:var(--rose);letter-spacing:.1em}
-.ttl h1{font-family:"Shippori Mincho",serif;font-size:23px;margin:4px 0 6px;letter-spacing:.06em;line-height:1.35}
-.ttl p{margin:0;font-size:12px;color:var(--sub)}.ttl p b{color:var(--gold);font-size:15px}
-.cats{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 4px}
-.cats button{border:1.5px solid var(--faint);background:var(--cream);border-radius:14px;font:inherit;font-size:13px;color:var(--ink);padding:7px 11px}
-.cats button em{font-style:normal;font-size:11px;color:var(--sub);margin-left:3px}
-.cats button.on{border-color:var(--rose);background:var(--rosep)}
-.sec{margin:18px 0 0}
-.sh{display:flex;align-items:center;gap:8px;margin:0 4px 8px}
-.sh .ja{font-family:"Shippori Mincho",serif;font-size:17px;background:linear-gradient(transparent 62%,#F6DCD6 62%);padding:0 2px}
-.sh .n{margin-left:auto;font-size:12px;color:var(--sub)}
-.row{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:18px;padding:13px 14px;margin:0 0 8px;box-shadow:0 3px 12px rgba(170,120,90,.08)}
-.ck{flex:0 0 28px;height:28px;border-radius:9px;border:1.5px solid #DCCAB8;background:#fff;padding:0;color:transparent;font-size:15px;line-height:1}
-.row.done{background:#FBF4EE}.row.done .ck{background:var(--rose);border-color:var(--rose);color:#fff}
-.tx{flex:1;min-width:0}.nm{font-size:15px;line-height:1.45;word-break:break-all}
-.row.done .nm{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--rose)}
+body{min-height:100vh;background:linear-gradient(180deg,#FAF6F0,#F1E9DD);background-attachment:fixed;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 0}
+.gtxt{background:linear-gradient(180deg,#E2C68E 0%,#B8955A 55%,#9C7A41 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{position:relative;background:var(--hero);color:var(--heroInk);border-radius:6px;padding:30px 24px 26px;text-align:center;box-shadow:0 14px 34px rgba(80,60,40,.16)}
+.hero:before,.hero:after{content:"";position:absolute;pointer-events:none;border:1px solid var(--gold2)}
+.hero:before{inset:8px}.hero:after{inset:12px;opacity:.5}
+.hero .k{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;letter-spacing:.18em;color:var(--gold)}
+.hero h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:44px;letter-spacing:.14em;margin:2px 0 0;line-height:1.1}
+.hero .y{font-family:"Shippori Mincho",serif;font-size:13px;letter-spacing:.4em;color:var(--heroSub);margin-top:6px}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 12px;color:var(--gold);font-size:10px}
+.orn:before,.orn:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.cnt{font-family:"Cormorant Garamond",serif;font-size:56px;line-height:1;font-weight:500}
+.cnt small{font-size:22px;color:var(--heroSub);margin:0 4px}
+.cl{font-size:11px;color:var(--heroSub);letter-spacing:.2em;margin-top:6px}
+.gbar{height:2px;background:rgba(184,149,90,.25);margin:14px 18% 0;position:relative}.gbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .6s}
+.cats{display:flex;gap:18px;overflow-x:auto;margin:22px 2px 0;padding-bottom:4px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;border:0;background:none;font-family:"Shippori Mincho",serif;font-size:14px;color:var(--sub);padding:6px 0;border-bottom:1.5px solid transparent;letter-spacing:.08em}
+.cats button em{font-style:normal;font-family:"Cormorant Garamond",serif;font-size:14px;margin-left:3px}
+.cats button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:18px 18px 6px;margin:18px 0 0;box-shadow:0 6px 20px rgba(80,60,40,.06)}
+.sh{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sh .ja{font-family:"Shippori Mincho",serif;font-size:17px;letter-spacing:.1em}
+.sh .ic{font-size:14px}
+.sh .n{margin-left:auto;font-family:"Cormorant Garamond",serif;font-size:15px;color:var(--sub);letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.ck{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--gold2);background:transparent;padding:0;color:transparent;font-size:12px;line-height:1}
+.row.done .ck{background:linear-gradient(160deg,#E2C68E,#A98545);border-color:transparent;color:#fff}
+.no{font-family:"Cormorant Garamond",serif;font-size:13px;color:var(--gold);flex:0 0 22px;letter-spacing:.04em}
+.tx{flex:1;min-width:0}.nm{font-size:15px;line-height:1.5;word-break:break-all}
+.row.done .nm{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--gold2)}
 .mm{font-size:11px;color:var(--sub);margin-top:2px}
-.st{font-size:13px;color:var(--rose);white-space:nowrap;letter-spacing:1px}.st i{font-style:normal;color:var(--faint)}
-.lk{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--gold);text-decoration:none;border:1px solid #EADBC3;border-radius:99px;padding:2px 10px;background:#fff}
-.empty{text-align:center;color:var(--sub);font-size:14px;line-height:2;padding:40px 0 30px}
-.seg{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;background:var(--cream);border-radius:18px;padding:5px;box-shadow:0 8px 24px rgba(120,80,60,.18);z-index:5}
-.seg button{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:9px 14px;border-radius:13px}
-.seg button.on{background:var(--rosep);color:var(--ink);font-weight:700}
-.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;border:0;background:linear-gradient(160deg,#E2B3AE,#C98F8B);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(190,120,110,.4);z-index:5}
+.st{font-size:9px;color:var(--gold);white-space:nowrap;letter-spacing:3px}.st i{font-style:normal;color:var(--faint)}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--gold);text-decoration:none;border:1px solid var(--gold2);border-radius:2px;padding:1px 9px;letter-spacing:.06em}
+.empty{text-align:center;color:var(--sub);font-size:14px;line-height:2;padding:40px 0 30px;font-family:"Shippori Mincho",serif}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:#3B312C;border-radius:99px;padding:6px;box-shadow:0 10px 26px rgba(40,30,20,.3);z-index:5}
+.seg{display:flex}
+.seg button{white-space:nowrap;border:0;background:none;font-family:"Shippori Mincho",serif;font-size:13px;color:#BFAE97;padding:9px 15px;border-radius:99px;letter-spacing:.08em}
+.seg button.on{color:#3B312C;background:linear-gradient(180deg,#EED9AE,#C9A465)}
+.fab{width:40px;height:40px;border-radius:50%;border:1px solid #C9A465;background:none;color:#E2C68E;font-size:22px;line-height:1;margin-left:4px}
 .foot{text-align:center;font-size:11px;color:var(--sub);margin:26px 0 0;line-height:1.9}
 .foot button{border:0;background:none;font:inherit;color:var(--gold);text-decoration:underline;font-size:11px}
-.sheet{position:fixed;inset:0;background:rgba(80,55,45,.3);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{position:fixed;inset:0;background:rgba(40,30,25,.38);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.panel{background:var(--cream);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s}
+.panel{background:var(--paper);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
-.panel h2{font-family:"Shippori Mincho",serif;font-weight:500;font-size:19px;text-align:center;margin:0 0 6px}
-label{display:block;font-size:12px;color:var(--sub);margin:16px 0 6px}
-input,textarea{width:100%;border:1.5px solid var(--faint);border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--ink);padding:12px 14px}
-textarea{min-height:60px;resize:vertical}
+.panel h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:24px;letter-spacing:.2em;text-align:center;margin:0 0 4px}
+.panel h2+.sub{text-align:center;font-size:11px;color:var(--sub);letter-spacing:.2em}
+label{display:block;font-family:"Shippori Mincho",serif;font-size:12px;color:var(--sub);margin:16px 0 6px;letter-spacing:.08em}
+input,textarea{width:100%;border:0;border-bottom:1px solid var(--faint);border-radius:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:10px 2px}
+input:focus,textarea:focus{outline:none;border-bottom-color:var(--gold)}
+textarea{min-height:56px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1.5px solid var(--faint);background:#fff;border-radius:12px;font:inherit;font-size:13px;color:var(--ink);padding:7px 12px}
-.chips button.on{border-color:var(--rose);background:var(--rosep)}
-.stars{display:flex;gap:12px}.stars button{border:0;background:none;font-size:30px;color:var(--faint);padding:0}.stars button.on{color:var(--rose)}
-.btns{display:flex;gap:8px;margin-top:22px}
-.btns button{flex:1;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:15px;padding:14px}
-.save{background:linear-gradient(160deg,#E2B3AE,#C98F8B);color:#fff}.cancel{background:#F3EBE2;color:var(--ink)}.del{background:none;color:#B07468;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
-.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.85);background:#fff;border-radius:24px;padding:22px 32px;text-align:center;box-shadow:0 12px 30px rgba(60,45,35,.18);opacity:0;pointer-events:none;transition:.3s;z-index:20}
+.chips button{border:1px solid var(--faint);background:transparent;border-radius:2px;font:inherit;font-size:13px;color:var(--ink);padding:6px 12px}
+.chips button.on{border-color:var(--gold);color:#fff;background:linear-gradient(160deg,#D9BD86,#A98545)}
+.stars{display:flex;gap:14px}.stars button{border:0;background:none;font-size:22px;color:var(--faint);padding:0}.stars button.on{color:var(--gold)}
+.btns{display:flex;gap:8px;margin-top:24px}
+.btns button{flex:1;border:0;border-radius:99px;font-family:"Shippori Mincho",serif;font-size:15px;letter-spacing:.12em;padding:14px}
+.save{background:#3B312C;color:#EED9AE}.cancel{background:transparent;border:1px solid var(--faint)!important;color:var(--ink)}.del{background:none;color:#A0675C;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#3B312C;border-radius:4px;padding:26px 40px;text-align:center;box-shadow:0 16px 40px rgba(30,20,10,.35);opacity:0;pointer-events:none;transition:.35s;z-index:20;outline:1px solid #C9A465;outline-offset:-7px}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.toast .e{font-size:38px}.toast p{margin:4px 0 0;font-family:"Shippori Mincho",serif;font-size:17px}
+.toast .e{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;letter-spacing:.1em;color:#E2C68E}.toast p{margin:4px 0 0;font-family:"Shippori Mincho",serif;font-size:14px;color:#F4E9D6;letter-spacing:.2em}
 </style>
 </head>
 <body>
+<script>if(document.documentElement.className=="dk")document.body.classList.add("dark")</script>
 <div class="wrap">
-  <div class="hero"><div class="ring" id="ring"><div><b id="sCnt">0<small>/0</small></b><span>叶った</span></div></div>
-   <div class="ttl"><div class="k">♡ my wish list</div><h1>2027年に<br>叶えたいこと</h1><p>達成 <b id="sPct">0%</b></p></div></div>
+  <div class="hero"><div class="k">my</div><h1 class="gtxt">Wish List</h1><div class="y">二〇二七 ・ 叶えたいこと</div>
+   <div class="orn">◆</div>
+   <div class="cnt" id="sCnt">0<small>/</small>0</div><div class="cl">叶ったこと　<span id="sPct">0%</span></div>
+   <div class="gbar"><i id="gb"></i></div></div>
   <div class="cats" id="tabs"></div>
   <div id="list"></div>
   <div class="foot">📱 Safariの共有ボタン →「ホーム画面に追加」でアプリのように使えます<br>（Androidはメニュー →「ホーム画面に追加」）<br>データはこのスマホの中だけに保存されます🔒<br><button id="bk">バックアップ／機種変更のとき</button></div>
 </div>
-<div class="seg" id="seg"><button data-f="todo" class="on">まだ</button><button data-f="done">叶えた</button><button data-f="all">すべて</button></div>
-<button class="fab" id="add" aria-label="追加">＋</button>
+<div class="bar"><div class="seg" id="seg"><button data-f="todo" class="on">まだ</button><button data-f="done">叶えた</button><button data-f="all">すべて</button></div><button class="fab" id="add" aria-label="追加">＋</button></div>
 
 <div class="sheet" id="ed"><div class="panel">
-  <h2 id="edT">叶えたいことを追加</h2>
+  <h2 id="edT">New Wish</h2><div class="sub" id="edS">叶えたいことを書く</div>
   <label>叶えたいこと</label><input id="fN" placeholder="例）満開の桜を見に行く">
   <label>カテゴリ</label><div class="chips" id="fC"></div>
-  <label>どれくらい叶えたい？</label><div class="stars" id="fR"><button type="button" data-v="1">♥</button><button type="button" data-v="2">♥</button><button type="button" data-v="3">♥</button></div>
+  <label>どれくらい叶えたい？</label><div class="stars" id="fR"><button type="button" data-v="1">◆</button><button type="button" data-v="2">◆</button><button type="button" data-v="3">◆</button></div>
   <label>いつまでに？</label><div class="chips" id="fM"></div>
   <label>投稿・お店などのリンク</label><input id="fU" type="url" inputmode="url" placeholder="インスタの投稿のリンクなどを貼りつけ">
   <label>メモ</label><textarea id="fMemo" placeholder="思いついたことなど"></textarea>
@@ -97,11 +111,11 @@ textarea{min-height:60px;resize:vertical}
   <textarea id="bkT" style="min-height:120px;font-size:12px;margin-top:10px"></textarea>
   <div class="btns"><button class="cancel" id="bkX">とじる</button><button class="cancel" id="bkIn">読み込む</button><button class="save" id="bkCp">コピー</button></div>
 </div></div>
-<div class="toast" id="toast"><div class="e">🎉</div><p>叶いました！</p></div>
+<div class="toast" id="toast"><div class="e">Congratulations</div><p>叶いました</p></div>
 
 <script>
 const KEY='wish2027';
-const CATS=[['欲しい','🎀'],['行きたい','✈️'],['やりたい','🌷'],['なりたい','✨'],['家族と','👨‍👩‍👧'],['暮らし','🏠'],['そのほか','🕊️']];
+const CATS=[['欲しい','✧'],['行きたい','✧'],['やりたい','✧'],['なりたい','✧'],['家族と','✧'],['暮らし','✧'],['そのほか','✧']];
 const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月');
 const norm=c=>{c=String(c||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();return CATS.some(x=>x[0]==c)?c:'そのほか'};
 let D=JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>({...x,c:norm(x.c),m:x.m=='いつか'?'':x.m})),F='todo',T='all',cur=null;
@@ -116,27 +130,27 @@ $('fR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 const pick=g=>{const b=$(g).querySelector('.on');return b?b.dataset.v:''},setPick=(g,v)=>$(g).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
 const safe=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}};
 const host=u=>{try{const h=new URL(safe(u)).hostname.replace(/^www\./,'');return /instagram/.test(h)?'インスタ':/threads/.test(h)?'Threads':/(x|twitter)\.com$/.test(h)?'X':/youtu/.test(h)?'YouTube':/tiktok/.test(h)?'TikTok':/rakuten/.test(h)?'楽天':/amazon|amzn/.test(h)?'Amazon':'リンク'}catch(e){return'リンク'}};
-const stars=r=>'♥'.repeat(r||0)+'<i>'+'♥'.repeat(3-(r||0))+'</i>';
+const stars=r=>'◆'.repeat(r||0)+'<i>'+'◆'.repeat(3-(r||0))+'</i>';
 function render(){
   const dn=D.filter(x=>x.d).length,n=D.length,p=n?Math.round(dn/n*100):0;
-  $('sCnt').innerHTML=`${dn}<small>/${n}</small>`;$('sPct').textContent=p+'%';$('ring').style.setProperty('--p',p+'%');
+  $('sCnt').innerHTML=`${dn}<small>/</small>${n}`;$('sPct').textContent=p+'%';$('gb').style.width=p+'%';
   const vis=x=>F=='all'||(F=='done'?x.d:!x.d);
   const used=CATS.filter(c=>D.some(x=>x.c==c[0]));
   if(T!='all'&&!used.some(c=>c[0]==T))T='all';
-  $('tabs').innerHTML=`<button data-t="all" class="${T=='all'?'on':''}">💫 ぜんぶ<em>${D.filter(vis).length}</em></button>`+used.map(c=>`<button data-t="${c[0]}" class="${T==c[0]?'on':''}">${c[1]} ${c[0]}<em>${D.filter(x=>x.c==c[0]&&vis(x)).length}</em></button>`).join('');
+  $('tabs').innerHTML=`<button data-t="all" class="${T=='all'?'on':''}">すべて<em>${D.filter(vis).length}</em></button>`+used.map(c=>`<button data-t="${c[0]}" class="${T==c[0]?'on':''}">${c[0]}<em>${D.filter(x=>x.c==c[0]&&vis(x)).length}</em></button>`).join('');
   const mi=m=>{const k=MONTHS.indexOf(m);return k<0?99:k};
   const secs=(T=='all'?used:used.filter(c=>c[0]==T)).map(c=>{
     const all=D.map((x,i)=>({...x,i})).filter(x=>x.c==c[0]);const L=all.filter(vis).sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
     if(!L.length)return'';
-    return `<div class="sec"><div class="sh"><span>${c[1]}</span><span class="ja">${c[0]}</span><span class="n">${all.filter(x=>x.d).length}/${all.length} 叶った</span></div>`+
+    return `<div class="sec"><div class="sh"><span class="ic">${c[1]}</span><span class="ja">${c[0]}</span><span class="n">${all.filter(x=>x.d).length} / ${all.length}</span></div>`+
      L.map(x=>`<div class="row${x.d?' done':''}" data-i="${x.i}"><button class="ck" data-c="1" aria-label="叶った">✓</button><div class="tx"><div class="nm">${esc(x.n)}</div>${(x.m||x.memo)?`<div class="mm">${[x.m,x.memo].filter(Boolean).map(esc).join('・')}</div>`:''}${safe(x.u)?`<a class="lk" href="${esc(safe(x.u))}" target="_blank" rel="noopener">🔗 ${esc(host(x.u))}を見る</a>`:''}</div><div class="st">${stars(x.r)}</div></div>`).join('')+'</div>'}).join('');
-  $('list').innerHTML=secs||`<div class="empty">${F=='done'?'叶えたことがここに並びます✨':'右下の ＋ から<br>2027年に叶えたいことを入れてみましょう🕊️'}</div>`;
+  $('list').innerHTML=secs||`<div class="empty">${F=='done'?'叶えたことがここに並びます✨':'下の ＋ から<br>2027年に叶えたいことを書いてみましょう'}</div>`;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;render()});
 $('list').addEventListener('click',e=>{if(e.target.closest('.lk'))return;const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;
   if(e.target.closest('[data-c]')){D[i].d=!D[i].d;if(D[i].d)toast();save();return}open(i)});
 function open(i){cur=i;const x=i==null?{n:'',r:0,m:'',c:T!='all'?T:'',memo:''}:D[i];
-  $('edT').textContent=i==null?'叶えたいことを追加':'編集する';$('fN').value=x.n;$('fMemo').value=x.memo||'';$('fU').value=x.u||'';R=x.r||0;paintR();
+  $('edT').textContent=i==null?'New Wish':'Edit';$('edS').textContent=i==null?'叶えたいことを書く':'書きなおす';$('fN').value=x.n;$('fMemo').value=x.memo||'';$('fU').value=x.u||'';R=x.r||0;paintR();
   setPick('fM',x.m||'');setPick('fC',x.c&&x.c!='そのほか'?x.c:(i==null&&!x.c?'':x.c));$('fDel').style.display=i==null?'none':'';
   $('ed').classList.add('on');if(i==null)setTimeout(()=>$('fN').focus(),250)}
 $('add').onclick=()=>open(null);$('fX').onclick=()=>$('ed').classList.remove('on');
