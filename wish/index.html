@@ -105,9 +105,9 @@ textarea{min-height:60px;resize:vertical}
 <script>
 const KEY='wish2027';
 const CATS=[['欲しい','WANT'],['行きたい','GO'],['やりたい','DO'],['なりたい','BE'],['家族と','FAMILY'],['暮らし','HOME'],['そのほか','OTHER']];
-const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月').concat(['いつか']);
+const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月');
 const norm=c=>{c=String(c||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();return CATS.some(x=>x[0]==c)?c:'そのほか'};
-let D=JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>({...x,c:norm(x.c)})),F='todo',T='all',cur=null;
+let D=JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>({...x,c:norm(x.c),m:x.m=='いつか'?'':x.m})),F='todo',T='all',cur=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(D));render()}
