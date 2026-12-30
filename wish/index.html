@@ -5,144 +5,150 @@
 <title>ウィッシュリスト</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#FBF7F1">
+<meta name="theme-color" content="#F6F1E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wish List">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#5B4D45;--sub:#9A8B80;--bg:#FBF7F1;--card:#fff;--line:#EDE4D8;--gold:#B98D43;--rose:#D9A9A0;--rosep:#F6E7E3;--sand:#F2E8D0;--blue:#E3E8EE}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
-body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
-.top{text-align:center;padding:10px 0 4px}
-.kick{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--gold);font-size:18px;letter-spacing:.05em}
-h1{font-family:"Shippori Mincho",serif;font-size:26px;margin:0;letter-spacing:.08em}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 18px rgba(120,95,60,.07)}
-.sum .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub);margin:2px 0}
-.sum .row b{font-size:17px;color:var(--ink)}
-.bar{height:10px;border-radius:99px;background:#F1EAE0;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E4BFB6,#C9A06A);border-radius:99px;transition:width .5s}
-.pct{text-align:center;font-size:13px;color:var(--sub)}
-.pct b{font-family:"Shippori Mincho",serif;font-size:22px;color:var(--gold);margin:0 2px}
-.tabs{display:flex;gap:6px;background:#F3ECE2;border-radius:99px;padding:4px;margin:6px 0 12px}
-.tabs button{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:8px 0;border-radius:99px}
-.tabs button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 2px 6px rgba(120,95,60,.1)}
-.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 3px 10px rgba(120,95,60,.05)}
-.chk{flex:0 0 30px;height:30px;border-radius:50%;border:2px solid #DCCFBF;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
-.item.done .chk{background:var(--rose);border-color:var(--rose)}
-.body{flex:1;min-width:0}
-.name{font-size:15px;font-weight:700;line-height:1.4;word-break:break-all}
-.item.done .name{text-decoration:line-through;color:var(--sub)}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11px}
-.meta span{background:#F6F1EA;border-radius:99px;padding:1px 8px;color:var(--sub)}
-.meta .p3{background:var(--rosep);color:#B07468}.meta .p2{background:var(--sand);color:#9C7F4A}.meta .p1{background:var(--blue);color:#6F7E8F}
-.price{text-align:right;font-size:15px;font-weight:700;white-space:nowrap}
-.mini{height:5px;border-radius:9px;background:#F1EAE0;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;background:#E2C08A}
-.saved{font-size:11px;color:var(--sub);margin-top:4px;white-space:pre-wrap;word-break:break-all}
-.empty{text-align:center;color:var(--sub);font-size:14px;line-height:1.9;padding:40px 10px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:linear-gradient(180deg,#6A5A50,#4A3E37);color:#FBF1E0;font:inherit;font-weight:700;font-size:16px;padding:15px 38px;box-shadow:0 8px 20px rgba(60,45,35,.3);letter-spacing:.1em}
-.sheet{position:fixed;inset:0;background:rgba(60,45,35,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
-.sheet.on{display:flex}
-.panel{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
-.panel h2{font-family:"Shippori Mincho",serif;font-size:19px;text-align:center;margin:2px 0 12px}
-label{display:block;font-size:12px;color:var(--sub);margin:12px 0 5px}
-input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--ink);padding:11px 12px}
-textarea{min-height:64px;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;font:inherit;font-size:13px;color:var(--ink);padding:6px 12px}
-.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.btns{display:flex;gap:8px;margin-top:18px}
-.btns button{flex:1;border:0;border-radius:99px;font:inherit;font-weight:700;font-size:15px;padding:14px}
-.save{background:var(--ink);color:#fff}.cancel{background:#EFE7DC;color:var(--ink)}.del{background:none;color:#B07468;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
-.addsave{display:flex;gap:8px}.addsave input{flex:1}.addsave button{border:0;border-radius:12px;background:var(--sand);font:inherit;font-weight:700;color:var(--ink);padding:0 14px}
-.foot{text-align:center;font-size:11px;color:var(--sub);margin:22px 0 0;line-height:1.8}
+:root{--ink:#4A3F38;--sub:#A09284;--faint:#D9CFC2;--line:#E9E1D6;--card:rgba(255,255,255,.62);--acc:#5B4D45;--gold:#BE9A5E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
+html,body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
+body{min-height:100vh;background:linear-gradient(180deg,#FBF8F3 0%,#F4EDE3 55%,#EEE4D6 100%);background-attachment:fixed;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 22px 0}
+.cor{font-family:"Cormorant Garamond",serif}
+.head{display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:"Cormorant Garamond",serif;font-size:21px;letter-spacing:.32em;font-weight:500}
+.logo b{font-weight:600;letter-spacing:.12em;margin-left:6px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(120,95,60,.08);font-size:24px;color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif}
+.score{display:flex;align-items:flex-end;justify-content:space-between;margin:26px 0 0}
+.big{font-family:"Cormorant Garamond",serif;line-height:.8;font-size:96px;font-weight:500}
+.big small{font-size:34px;color:var(--sub);margin-left:6px}
+.rate{text-align:right}.rate .p{font-family:"Cormorant Garamond",serif;font-size:50px;line-height:1;font-weight:500}.rate .l{font-size:12px;color:var(--sub)}
+.bar{height:3px;background:var(--line);border-radius:3px;margin:22px 0 24px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:rgba(255,255,255,.6);border-radius:99px;padding:6px;box-shadow:0 4px 18px rgba(120,95,60,.07);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:14px;color:var(--sub);padding:9px 16px;border-radius:99px;white-space:nowrap}
+.tabs button span{font-family:"Cormorant Garamond",serif;font-size:15px;margin-left:4px}
+.tabs button.on{background:var(--acc);color:#FBF4EA}
+.sec{background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:26px;padding:20px 22px 8px;margin:18px 0 0;box-shadow:0 8px 26px rgba(120,95,60,.07)}
+.sh{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;border-bottom:2px solid rgba(255,255,255,.9)}
+.sh .en{font-family:"Cormorant Garamond",serif;font-size:30px;letter-spacing:.06em;color:#8A7A6C;line-height:1}
+.sh .ja{font-size:13px;color:var(--sub)}.sh .n{margin-left:auto;font-size:13px;color:var(--sub)}
+.row{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.ck{flex:0 0 26px;height:26px;border:0;background:none;padding:0;color:var(--faint);font-size:20px;line-height:1}
+.row.done .ck{color:var(--gold)}
+.tx{flex:1;min-width:0}.nm{font-size:16px;line-height:1.45;word-break:break-all}
+.row.done .nm{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--faint)}
+.mm{font-size:11px;color:var(--sub);margin-top:2px}
+.st{font-size:15px;letter-spacing:1px;color:var(--ink);white-space:nowrap}.st i{font-style:normal;color:var(--faint)}
+.ed{border:0;background:none;color:var(--sub);padding:4px;font-size:17px}
+.empty{text-align:center;color:var(--sub);font-size:14px;line-height:2;padding:40px 0 30px}
+.seg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:6px;box-shadow:0 8px 24px rgba(90,70,50,.15);z-index:5}
+.seg button{border:0;background:none;font-family:"Cormorant Garamond",serif;font-size:19px;letter-spacing:.06em;color:var(--sub);padding:9px 22px;border-radius:99px}
+.seg button.on{background:var(--acc);color:#FBF4EA}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin:26px 0 0;line-height:1.9}
 .foot button{border:0;background:none;font:inherit;color:var(--gold);text-decoration:underline;font-size:11px}
-.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#fff;border-radius:22px;padding:22px 28px;text-align:center;box-shadow:0 12px 30px rgba(60,45,35,.2);opacity:0;pointer-events:none;transition:.3s;z-index:20}
+.sheet{position:fixed;inset:0;background:rgba(60,45,35,.3);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.panel{background:#FAF6F0;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 22px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.panel h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:24px;letter-spacing:.2em;text-align:center;margin:0 0 6px}
+label{display:block;font-size:12px;color:var(--sub);margin:16px 0 6px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--ink);padding:12px 14px}
+textarea{min-height:60px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;font:inherit;font-size:13px;color:var(--ink);padding:7px 13px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#FBF4EA}
+.stars{display:flex;gap:10px}.stars button{border:0;background:none;font-size:30px;color:var(--faint);padding:0}.stars button.on{color:var(--ink)}
+.btns{display:flex;gap:8px;margin-top:22px}
+.btns button{flex:1;border:0;border-radius:99px;font:inherit;font-weight:700;font-size:15px;padding:14px}
+.save{background:var(--acc);color:#fff}.cancel{background:#EDE5DA;color:var(--ink)}.del{background:none;color:#B07468;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.85);background:rgba(255,255,255,.95);border-radius:24px;padding:24px 34px;text-align:center;box-shadow:0 12px 30px rgba(60,45,35,.18);opacity:0;pointer-events:none;transition:.3s;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.toast div{font-size:40px}.toast p{margin:6px 0 0;font-family:"Shippori Mincho",serif;font-size:17px}
+.toast .e{font-family:"Cormorant Garamond",serif;font-size:30px;letter-spacing:.12em;color:var(--gold)}.toast p{margin:4px 0 0;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="kick">My Wish List</div><h1 id="ttl">2027年 叶えたいこと</h1></div>
-  <div class="sum">
-    <div class="bar"><i id="sBar"></i></div>
-    <div class="pct" style="margin-top:2px">叶えた数 <b id="sCnt">0</b>/ <span id="sAll">0</span>個</div>
-  </div>
-  <div class="tabs"><button data-f="todo" class="on">まだ</button><button data-f="done">叶えた</button><button data-f="all">すべて</button></div>
+  <div class="head"><div class="logo">WISH LIST<b id="yr">2027</b></div><button class="rb" id="add" aria-label="追加">＋</button></div>
+  <div class="score"><div class="big" id="sCnt">0<small>/ 0</small></div><div class="rate"><div class="p" id="sPct">0%</div><div class="l">達成率</div></div></div>
+  <div class="bar"><i id="sBar"></i></div>
+  <div class="tabs" id="tabs"></div>
   <div id="list"></div>
-  <div class="foot">📱 Safariの共有ボタン →「ホーム画面に追加」で<br>アプリのように使えます（Androidはメニュー →「ホーム画面に追加」）<br><br>データはこのスマホの中だけに保存されます🔒<br>
-  <button id="bk">バックアップ／機種変更のとき</button></div>
+  <div class="foot">📱 Safariの共有ボタン →「ホーム画面に追加」でアプリのように使えます<br>（Androidはメニュー →「ホーム画面に追加」）<br>データはこのスマホの中だけに保存されます🔒<br><button id="bk">バックアップ／機種変更のとき</button></div>
 </div>
-<button class="fab" id="add">＋ 追加する</button>
+<div class="seg" id="seg"><button data-f="todo" class="on">wish</button><button data-f="done">done</button><button data-f="all">all</button></div>
 
 <div class="sheet" id="ed"><div class="panel">
-  <h2 id="edT">欲しいもの・やりたいこと</h2>
-  <label>なにを？</label><input id="fN" placeholder="例）家族で旅行／早起きを習慣に">
-  <label>どれくらい叶えたい？</label><div class="chips" id="fR"><button data-v="3">★★★ ぜったい</button><button data-v="2">★★ できれば</button><button data-v="1">★ いつか</button></div>
-  <label>いつまでに？</label><div class="chips" id="fM"></div>
+  <h2 id="edT">NEW WISH</h2>
+  <label>叶えたいこと</label><input id="fN" placeholder="例）満開の桜を見に行く">
   <label>カテゴリ</label><div class="chips" id="fC"></div>
-  <label>メモ・URL</label><textarea id="fMemo" placeholder="思いついたこと・URLなど"></textarea>
+  <label>どれくらい叶えたい？</label><div class="stars" id="fR"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button></div>
+  <label>いつまでに？</label><div class="chips" id="fM"></div>
+  <label>メモ</label><textarea id="fMemo" placeholder="思いついたこと・URLなど"></textarea>
   <div class="btns"><button class="del" id="fDel">削除</button><button class="cancel" id="fX">とじる</button><button class="save" id="fOK">保存</button></div>
 </div></div>
-
 <div class="sheet" id="bkS"><div class="panel">
-  <h2>バックアップ</h2>
-  <p style="font-size:13px;line-height:1.8;margin:0">下の「コピー」を押して、メモ帳やLINEの自分あてトークなどに貼って保存しておいてください。新しいスマホでは「読み込む」に貼りつけると元に戻せます。</p>
-  <textarea id="bkT" style="min-height:120px;font-size:12px"></textarea>
+  <h2>BACKUP</h2>
+  <p style="font-size:13px;line-height:1.8;margin:8px 0 0">「コピー」を押して、メモ帳やLINEの自分あてトークなどに貼って保存しておいてください。新しいスマホでは「読み込む」に貼りつけると元に戻せます。</p>
+  <textarea id="bkT" style="min-height:120px;font-size:12px;margin-top:10px"></textarea>
   <div class="btns"><button class="cancel" id="bkX">とじる</button><button class="cancel" id="bkIn">読み込む</button><button class="save" id="bkCp">コピー</button></div>
 </div></div>
-<div class="toast" id="toast"><div>🎉</div><p>叶いました！</p></div>
+<div class="toast" id="toast"><div class="e">Congrats!</div><p>叶いました🎉</p></div>
 
 <script>
 const KEY='wish2027';
-const CATS=['🎀 欲しい','✈️ 行きたい','🌷 やりたい','✨ なりたい','👨‍👩‍👧 家族と','🏠 暮らし'];
+const CATS=[['欲しい','WANT'],['行きたい','GO'],['やりたい','DO'],['なりたい','BE'],['家族と','FAMILY'],['暮らし','HOME'],['そのほか','OTHER']];
 const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月').concat(['いつか']);
-let D=JSON.parse(localStorage.getItem(KEY)||'[]'),F='todo',cur=null;
-const $=id=>document.getElementById(id), yen=n=>(+n||0).toLocaleString('ja-JP')+'円', num=s=>+String(s||'').replace(/[^\d]/g,'')||0;
+const norm=c=>{c=String(c||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();return CATS.some(x=>x[0]==c)?c:'そのほか'};
+let D=JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>({...x,c:norm(x.c)})),F='todo',T='all',cur=null;
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(D));render()}
-function chips(el,vals,cls){el.innerHTML=vals.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('');}
-chips($('fM'),MONTHS);chips($('fC'),CATS);
+$('fC').innerHTML=CATS.map(c=>`<button type="button" data-v="${c[0]}">${c[0]}</button>`).join('');
+$('fM').innerHTML=MONTHS.map(m=>`<button type="button" data-v="${m}">${m}</button>`).join('');
 document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(!on)b.classList.add('on')}));
-const pick=(g)=>{const b=$(g).querySelector('.on');return b?b.dataset.v:''}, setPick=(g,v)=>$(g).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
+let R=0;const paintR=()=>$('fR').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v<=R));
+$('fR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R=(R==+b.dataset.v)?0:+b.dataset.v;paintR()});
+const pick=g=>{const b=$(g).querySelector('.on');return b?b.dataset.v:''},setPick=(g,v)=>$(g).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
+const stars=r=>r?'★'.repeat(r)+'<i>'+'☆'.repeat(3-r)+'</i>':'<i>☆☆☆</i>';
 function render(){
-  const dn=D.filter(x=>x.d);
-  $('sCnt').textContent=dn.length;$('sAll').textContent=D.length;$('sBar').style.width=(D.length?dn.length/D.length*100:0)+'%';
-  let L=D.map((x,i)=>({...x,i})).filter(x=>F=='all'||(F=='done'?x.d:!x.d));
+  const dn=D.filter(x=>x.d).length,n=D.length,p=n?Math.round(dn/n*100):0;
+  $('sCnt').innerHTML=`${dn}<small>/ ${n}</small>`;$('sPct').textContent=p+'%';$('sBar').style.width=p+'%';
+  const vis=x=>F=='all'||(F=='done'?x.d:!x.d);
+  const used=CATS.filter(c=>D.some(x=>x.c==c[0]));
+  if(T!='all'&&!used.some(c=>c[0]==T))T='all';
+  $('tabs').innerHTML=`<button data-t="all" class="${T=='all'?'on':''}">すべて<span>${D.filter(vis).length}</span></button>`+used.map(c=>`<button data-t="${c[0]}" class="${T==c[0]?'on':''}">${c[0]}<span>${D.filter(x=>x.c==c[0]&&vis(x)).length}</span></button>`).join('');
   const mi=m=>{const k=MONTHS.indexOf(m);return k<0?99:k};
-  L.sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
-  if(!L.length){$('list').innerHTML=`<div class="empty">${F=='done'?'叶えたものがここに並びます✨':'欲しいもの・やりたいことを<br>「＋ 追加する」から入れてみましょう🕊️'}</div>`;return}
-  $('list').innerHTML=L.map(x=>{
-   return `<div class="item${x.d?' done':''}" data-i="${x.i}"><div class="chk" data-c="1">${x.d?'✓':''}</div>
-   <div class="body"><div class="name">${esc(x.n)}</div><div class="meta">${x.r?`<span class="p${x.r}">${'★'.repeat(x.r)}</span>`:''}${x.m?`<span>${esc(x.m)}</span>`:''}${x.c?`<span>${esc(x.c)}</span>`:''}</div>
-   ${x.memo?`<div class="saved">${esc(x.memo)}</div>`:''}</div></div>`}).join('');
+  const secs=(T=='all'?used:used.filter(c=>c[0]==T)).map(c=>{
+    const all=D.map((x,i)=>({...x,i})).filter(x=>x.c==c[0]);const L=all.filter(vis).sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
+    if(!L.length)return'';
+    return `<div class="sec"><div class="sh"><span class="en">${c[1]}</span><span class="ja">${c[0]}</span><span class="n">${all.filter(x=>x.d).length}/${all.length}個</span></div>`+
+     L.map(x=>`<div class="row${x.d?' done':''}" data-i="${x.i}"><button class="ck" data-c="1" aria-label="叶った">✓</button><div class="tx"><div class="nm">${esc(x.n)}</div>${(x.m||x.memo)?`<div class="mm">${[x.m,x.memo].filter(Boolean).map(esc).join('・')}</div>`:''}</div><div class="st">${stars(x.r)}</div><button class="ed" data-e="1" aria-label="編集">✎</button></div>`).join('')+'</div>'}).join('');
+  $('list').innerHTML=secs||`<div class="empty">${F=='done'?'叶えたことがここに並びます✨':'右上の ＋ から<br>2027年に叶えたいことを入れてみましょう🕊️'}</div>`;
 }
-$('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const i=+it.dataset.i;
-  if(e.target.closest('[data-c]')){D[i].d=!D[i].d;if(D[i].d){D[i].dt=Date.now();toast()}save();return}open(i)});
-function open(i){cur=i;const x=i==null?{n:'',r:0,m:'',c:'',memo:''}:D[i];
-  $('edT').textContent=i==null?'欲しいもの・やりたいこと':'編集する';
-  $('fN').value=x.n;$('fMemo').value=x.memo||'';
-  setPick('fR',x.r||'');setPick('fM',x.m||'');setPick('fC',x.c||'');$('fDel').style.display=i==null?'none':'';
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;render()});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;
+  if(e.target.closest('[data-c]')){D[i].d=!D[i].d;if(D[i].d)toast();save();return}open(i)});
+function open(i){cur=i;const x=i==null?{n:'',r:0,m:'',c:T!='all'?T:'',memo:''}:D[i];
+  $('edT').textContent=i==null?'NEW WISH':'EDIT';$('fN').value=x.n;$('fMemo').value=x.memo||'';R=x.r||0;paintR();
+  setPick('fM',x.m||'');setPick('fC',x.c&&x.c!='そのほか'?x.c:(i==null&&!x.c?'':x.c));$('fDel').style.display=i==null?'none':'';
   $('ed').classList.add('on');if(i==null)setTimeout(()=>$('fN').focus(),250)}
-$('add').onclick=()=>open(null);
-$('fX').onclick=()=>$('ed').classList.remove('on');
+$('add').onclick=()=>open(null);$('fX').onclick=()=>$('ed').classList.remove('on');
 $('fOK').onclick=()=>{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
-  const x={n,r:+pick('fR')||0,m:pick('fM'),c:pick('fC'),memo:$('fMemo').value.trim()};
+  const x={n,r:R,m:pick('fM'),c:pick('fC')||'そのほか',memo:$('fMemo').value.trim()};
   if(cur==null)D.push({...x,d:false,t:Date.now()});else D[cur]={...D[cur],...x};$('ed').classList.remove('on');save()};
 $('fDel').onclick=()=>{if(confirm('「'+D[cur].n+'」を削除しますか？')){D.splice(cur,1);$('ed').classList.remove('on');save()}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');F=b.dataset.f;render()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('seg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');F=b.dataset.f;render()});
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
 function toast(){const t=$('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1300)}
-$('bk').onclick=()=>{$('bkT').value=JSON.stringify(D);$('bkS').classList.add('on')};
-$('bkX').onclick=()=>$('bkS').classList.remove('on');
+$('bk').onclick=()=>{$('bkT').value=JSON.stringify(D);$('bkS').classList.add('on')};$('bkX').onclick=()=>$('bkS').classList.remove('on');
 $('bkCp').onclick=async()=>{const t=$('bkT');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('bkCp').textContent='コピーしました'};
-$('bkIn').onclick=()=>{try{const v=JSON.parse($('bkT').value);if(!Array.isArray(v))throw 0;if(confirm('今のリストを、貼りつけた内容に置きかえますか？')){D=v;save();$('bkS').classList.remove('on')}}catch(e){alert('読み込めませんでした。コピーした文字をそのまま貼りつけてください')}};
+$('bkIn').onclick=()=>{try{const v=JSON.parse($('bkT').value);if(!Array.isArray(v))throw 0;if(confirm('今のリストを、貼りつけた内容に置きかえますか？')){D=v.map(x=>({...x,c:norm(x.c)}));save();$('bkS').classList.remove('on')}}catch(e){alert('読み込めませんでした。コピーした文字をそのまま貼りつけてください')}};
 render();
 </script>
 </body>
