@@ -32,8 +32,8 @@ body{min-height:100vh;background:linear-gradient(180deg,#FAF6F0,#F1E9DD);backgro
 .cl{font-size:11px;color:var(--heroSub);letter-spacing:.2em;margin-top:6px}
 .gbar{height:2px;background:rgba(184,149,90,.25);margin:14px 18% 0;position:relative}.gbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .6s}
 .cats{display:flex;gap:18px;overflow-x:auto;margin:22px 2px 0;padding-bottom:4px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
-.cats button{flex:0 0 auto;border:0;background:none;font-family:"Shippori Mincho",serif;font-size:14px;color:var(--sub);padding:6px 0;border-bottom:1.5px solid transparent;letter-spacing:.08em}
-.cats button em{font-style:normal;font-family:"Cormorant Garamond",serif;font-size:14px;margin-left:3px}
+.cats button{flex:0 0 auto;border:0;background:none;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:18px;color:var(--sub);padding:4px 0;border-bottom:1.5px solid transparent;letter-spacing:.06em}
+.cats button em{font-style:normal;font-size:13px;margin-left:4px;vertical-align:1px}
 .cats button.on{color:var(--ink);border-bottom-color:var(--gold)}
 .sec{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:18px 18px 6px;margin:18px 0 0;box-shadow:0 6px 20px rgba(80,60,40,.06)}
 .sh{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -112,7 +112,7 @@ textarea{min-height:56px;resize:vertical}
 
 <script>
 const KEY='wish2027';
-const CATS=[['欲しい','✧'],['行きたい','✧'],['やりたい','✧'],['なりたい','✧'],['家族と','✧'],['暮らし','✧'],['そのほか','✧']];
+const CATS=[['欲しい','✧','Want'],['行きたい','✧','Places'],['やりたい','✧','Try'],['なりたい','✧','Become'],['家族と','✧','Family'],['暮らし','✧','Home'],['そのほか','✧','Other']];
 const MONTHS=[...Array(12)].map((_,i)=>(i+1)+'月');
 const norm=c=>{c=String(c||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();return CATS.some(x=>x[0]==c)?c:'そのほか'};
 let D=JSON.parse(localStorage.getItem(KEY)||'[]').map(x=>({...x,c:norm(x.c),m:x.m=='いつか'?'':x.m})),F='todo',T='all',cur=null;
@@ -134,7 +134,7 @@ function render(){
   const vis=x=>F=='all'||(F=='done'?x.d:!x.d);
   const used=CATS.filter(c=>D.some(x=>x.c==c[0]));
   if(T!='all'&&!used.some(c=>c[0]==T))T='all';
-  $('tabs').innerHTML=`<button data-t="all" class="${T=='all'?'on':''}">すべて<em>${D.filter(vis).length}</em></button>`+used.map(c=>`<button data-t="${c[0]}" class="${T==c[0]?'on':''}">${c[0]}<em>${D.filter(x=>x.c==c[0]&&vis(x)).length}</em></button>`).join('');
+  $('tabs').innerHTML=`<button data-t="all" class="${T=='all'?'on':''}">All<em>${D.filter(vis).length}</em></button>`+used.map(c=>`<button data-t="${c[0]}" class="${T==c[0]?'on':''}">${c[2]}<em>${D.filter(x=>x.c==c[0]&&vis(x)).length}</em></button>`).join('');
   const mi=m=>{const k=MONTHS.indexOf(m);return k<0?99:k};
   const secs=(T=='all'?used:used.filter(c=>c[0]==T)).map(c=>{
     const all=D.map((x,i)=>({...x,i})).filter(x=>x.c==c[0]);const L=all.filter(vis).sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
