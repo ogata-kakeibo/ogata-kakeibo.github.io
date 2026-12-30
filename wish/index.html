@@ -27,8 +27,8 @@ body{min-height:100vh;background:linear-gradient(180deg,#FAF6F0,#F1E9DD);backgro
 .hero .y{font-family:"Shippori Mincho",serif;font-size:13px;letter-spacing:.4em;color:var(--heroSub);margin-top:6px}
 .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 12px;color:var(--gold);font-size:10px}
 .orn:before,.orn:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
-.cnt{font-family:"Cormorant Garamond",serif;font-size:56px;line-height:1;font-weight:500}
-.cnt small{font-size:22px;color:var(--heroSub);margin:0 4px}
+.cnt{font-family:"Cormorant Garamond",serif;font-size:84px;line-height:.9;font-weight:500}
+.cnt small{font-size:30px;color:var(--heroSub);margin-left:8px}
 .cl{font-size:11px;color:var(--heroSub);letter-spacing:.2em;margin-top:6px}
 .gbar{height:2px;background:rgba(184,149,90,.25);margin:14px 18% 0;position:relative}.gbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .6s}
 .cats{display:flex;gap:18px;overflow-x:auto;margin:22px 2px 0;padding-bottom:4px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
@@ -84,7 +84,7 @@ textarea{min-height:56px;resize:vertical}
 <div class="wrap">
   <div class="hero"><div class="k">my</div><h1 class="gtxt">Wish List</h1><div class="y">二〇二七 ・ 叶えたいこと</div>
    <div class="orn">◆</div>
-   <div class="cnt" id="sCnt">0<small>/</small>0</div><div class="cl">叶ったこと　<span id="sPct">0%</span></div>
+   <div class="cnt" id="sCnt">0<small>/ 0</small></div><div class="cl">叶ったこと　<span id="sPct">0%</span></div>
    <div class="gbar"><i id="gb"></i></div></div>
   <div class="cats" id="tabs"></div>
   <div id="list"></div>
@@ -130,7 +130,7 @@ const host=u=>{try{const h=new URL(safe(u)).hostname.replace(/^www\./,'');return
 const stars=r=>'◆'.repeat(r||0)+'<i>'+'◆'.repeat(3-(r||0))+'</i>';
 function render(){
   const dn=D.filter(x=>x.d).length,n=D.length,p=n?Math.round(dn/n*100):0;
-  $('sCnt').innerHTML=`${dn}<small>/</small>${n}`;$('sPct').textContent=p+'%';$('gb').style.width=p+'%';
+  $('sCnt').innerHTML=`${dn}<small>/ ${n}</small>`;$('sPct').textContent=p+'%';$('gb').style.width=p+'%';
   const vis=x=>F=='all'||(F=='done'?x.d:!x.d);
   const used=CATS.filter(c=>D.some(x=>x.c==c[0]));
   if(T!='all'&&!used.some(c=>c[0]==T))T='all';
