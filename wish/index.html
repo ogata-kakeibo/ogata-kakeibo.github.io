@@ -11,11 +11,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<script>if(/dark/.test(location.hash))document.documentElement.className="dk"</script>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F7F2EA;--paper:#FFFDF8;--ink:#3F3631;--sub:#9C8F82;--faint:#E4DACB;--line:#ECE3D6;--gold:#B8955A;--gold2:#D9BD86;--hero:#FFFDF8;--heroInk:#3F3631;--heroSub:#9C8F82}
-body.dark{--hero:#3B312C;--heroInk:#F4E9D6;--heroSub:#BFAE97}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
 html,body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
 body{min-height:100vh;background:linear-gradient(180deg,#FAF6F0,#F1E9DD);background-attachment:fixed;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
@@ -53,11 +51,11 @@ body{min-height:100vh;background:linear-gradient(180deg,#FAF6F0,#F1E9DD);backgro
 .st{font-size:9px;color:var(--gold);white-space:nowrap;letter-spacing:3px}.st i{font-style:normal;color:var(--faint)}
 .lk{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--gold);text-decoration:none;border:1px solid var(--gold2);border-radius:2px;padding:1px 9px;letter-spacing:.06em}
 .empty{text-align:center;color:var(--sub);font-size:14px;line-height:2;padding:40px 0 30px;font-family:"Shippori Mincho",serif}
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:#3B312C;border-radius:99px;padding:6px;box-shadow:0 10px 26px rgba(40,30,20,.3);z-index:5}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:rgba(255,253,248,.95);border:1px solid var(--gold2);border-radius:99px;padding:5px;box-shadow:0 10px 26px rgba(120,90,50,.18);z-index:5}
 .seg{display:flex}
-.seg button{white-space:nowrap;border:0;background:none;font-family:"Shippori Mincho",serif;font-size:13px;color:#BFAE97;padding:9px 15px;border-radius:99px;letter-spacing:.08em}
-.seg button.on{color:#3B312C;background:linear-gradient(180deg,#EED9AE,#C9A465)}
-.fab{width:40px;height:40px;border-radius:50%;border:1px solid #C9A465;background:none;color:#E2C68E;font-size:22px;line-height:1;margin-left:4px}
+.seg button{white-space:nowrap;border:0;background:none;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;color:var(--sub);padding:7px 16px;border-radius:99px;letter-spacing:.06em}
+.seg button.on{color:#fff;background:linear-gradient(160deg,#E2C68E,#A98545)}
+.fab{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold2);background:none;color:var(--gold);font-size:22px;line-height:1;margin-left:2px}
 .foot{text-align:center;font-size:11px;color:var(--sub);margin:26px 0 0;line-height:1.9}
 .foot button{border:0;background:none;font:inherit;color:var(--gold);text-decoration:underline;font-size:11px}
 .sheet{position:fixed;inset:0;background:rgba(40,30,25,.38);display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -76,14 +74,13 @@ textarea{min-height:56px;resize:vertical}
 .stars{display:flex;gap:14px}.stars button{border:0;background:none;font-size:22px;color:var(--faint);padding:0}.stars button.on{color:var(--gold)}
 .btns{display:flex;gap:8px;margin-top:24px}
 .btns button{flex:1;border:0;border-radius:99px;font-family:"Shippori Mincho",serif;font-size:15px;letter-spacing:.12em;padding:14px}
-.save{background:#3B312C;color:#EED9AE}.cancel{background:transparent;border:1px solid var(--faint)!important;color:var(--ink)}.del{background:none;color:#A0675C;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
-.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#3B312C;border-radius:4px;padding:26px 40px;text-align:center;box-shadow:0 16px 40px rgba(30,20,10,.35);opacity:0;pointer-events:none;transition:.35s;z-index:20;outline:1px solid #C9A465;outline-offset:-7px}
+.save{background:linear-gradient(160deg,#D9BD86,#A98545);color:#fff}.cancel{background:transparent;border:1px solid var(--faint)!important;color:var(--ink)}.del{background:none;color:#A0675C;font-size:13px!important;flex:0 0 auto!important;padding:14px 6px!important}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#FFFDF8;border-radius:4px;padding:26px 40px;text-align:center;box-shadow:0 16px 40px rgba(30,20,10,.35);opacity:0;pointer-events:none;transition:.35s;z-index:20;outline:1px solid #D9BD86;outline-offset:-7px}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.toast .e{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;letter-spacing:.1em;color:#E2C68E}.toast p{margin:4px 0 0;font-family:"Shippori Mincho",serif;font-size:14px;color:#F4E9D6;letter-spacing:.2em}
+.toast .e{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;letter-spacing:.1em;color:#B8955A}.toast p{margin:4px 0 0;font-family:"Shippori Mincho",serif;font-size:14px;color:#3F3631;letter-spacing:.2em}
 </style>
 </head>
 <body>
-<script>if(document.documentElement.className=="dk")document.body.classList.add("dark")</script>
 <div class="wrap">
   <div class="hero"><div class="k">my</div><h1 class="gtxt">Wish List</h1><div class="y">二〇二七 ・ 叶えたいこと</div>
    <div class="orn">◆</div>
@@ -93,7 +90,7 @@ textarea{min-height:56px;resize:vertical}
   <div id="list"></div>
   <div class="foot">📱 Safariの共有ボタン →「ホーム画面に追加」でアプリのように使えます<br>（Androidはメニュー →「ホーム画面に追加」）<br>データはこのスマホの中だけに保存されます🔒<br><button id="bk">バックアップ／機種変更のとき</button></div>
 </div>
-<div class="bar"><div class="seg" id="seg"><button data-f="todo" class="on">まだ</button><button data-f="done">叶えた</button><button data-f="all">すべて</button></div><button class="fab" id="add" aria-label="追加">＋</button></div>
+<div class="bar"><div class="seg" id="seg"><button data-f="todo" class="on">Wish</button><button data-f="done">Granted</button><button data-f="all">All</button></div><button class="fab" id="add" aria-label="追加">＋</button></div>
 
 <div class="sheet" id="ed"><div class="panel">
   <h2 id="edT">New Wish</h2><div class="sub" id="edS">叶えたいことを書く</div>
