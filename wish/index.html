@@ -46,6 +46,7 @@ body{min-height:100vh;background:linear-gradient(180deg,#FBF8F3 0%,#F4EDE3 55%,#
 .mm{font-size:11px;color:var(--sub);margin-top:2px}
 .st{font-size:15px;letter-spacing:1px;color:var(--ink);white-space:nowrap}.st i{font-style:normal;color:var(--faint)}
 .ed{border:0;background:none;color:var(--sub);padding:4px;font-size:17px}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;color:var(--gold);text-decoration:none;border:1px solid #E6D6BC;border-radius:99px;padding:2px 10px;background:rgba(255,255,255,.7)}
 .empty{text-align:center;color:var(--sub);font-size:14px;line-height:2;padding:40px 0 30px}
 .seg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:6px;box-shadow:0 8px 24px rgba(90,70,50,.15);z-index:5}
 .seg button{border:0;background:none;font-family:"Cormorant Garamond",serif;font-size:19px;letter-spacing:.06em;color:var(--sub);padding:9px 22px;border-radius:99px}
@@ -89,7 +90,8 @@ textarea{min-height:60px;resize:vertical}
   <label>カテゴリ</label><div class="chips" id="fC"></div>
   <label>どれくらい叶えたい？</label><div class="stars" id="fR"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button></div>
   <label>いつまでに？</label><div class="chips" id="fM"></div>
-  <label>メモ</label><textarea id="fMemo" placeholder="思いついたこと・URLなど"></textarea>
+  <label>投稿・お店などのリンク</label><input id="fU" type="url" inputmode="url" placeholder="インスタの投稿のリンクなどを貼りつけ">
+  <label>メモ</label><textarea id="fMemo" placeholder="思いついたことなど"></textarea>
   <div class="btns"><button class="del" id="fDel">削除</button><button class="cancel" id="fX">とじる</button><button class="save" id="fOK">保存</button></div>
 </div></div>
 <div class="sheet" id="bkS"><div class="panel">
@@ -115,6 +117,8 @@ document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{co
 let R=0;const paintR=()=>$('fR').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v<=R));
 $('fR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R=(R==+b.dataset.v)?0:+b.dataset.v;paintR()});
 const pick=g=>{const b=$(g).querySelector('.on');return b?b.dataset.v:''},setPick=(g,v)=>$(g).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
+const safe=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}};
+const host=u=>{try{const h=new URL(safe(u)).hostname.replace(/^www\./,'');return /instagram/.test(h)?'インスタ':/threads/.test(h)?'Threads':/(x|twitter)\.com$/.test(h)?'X':/youtu/.test(h)?'YouTube':/tiktok/.test(h)?'TikTok':/rakuten/.test(h)?'楽天':/amazon|amzn/.test(h)?'Amazon':'リンク'}catch(e){return'リンク'}};
 const stars=r=>r?'★'.repeat(r)+'<i>'+'☆'.repeat(3-r)+'</i>':'<i>☆☆☆</i>';
 function render(){
   const dn=D.filter(x=>x.d).length,n=D.length,p=n?Math.round(dn/n*100):0;
@@ -128,19 +132,19 @@ function render(){
     const all=D.map((x,i)=>({...x,i})).filter(x=>x.c==c[0]);const L=all.filter(vis).sort((a,b)=>(a.d-b.d)||((b.r||0)-(a.r||0))||(mi(a.m)-mi(b.m)));
     if(!L.length)return'';
     return `<div class="sec"><div class="sh"><span class="en">${c[1]}</span><span class="ja">${c[0]}</span><span class="n">${all.filter(x=>x.d).length}/${all.length}個</span></div>`+
-     L.map(x=>`<div class="row${x.d?' done':''}" data-i="${x.i}"><button class="ck" data-c="1" aria-label="叶った">✓</button><div class="tx"><div class="nm">${esc(x.n)}</div>${(x.m||x.memo)?`<div class="mm">${[x.m,x.memo].filter(Boolean).map(esc).join('・')}</div>`:''}</div><div class="st">${stars(x.r)}</div><button class="ed" data-e="1" aria-label="編集">✎</button></div>`).join('')+'</div>'}).join('');
+     L.map(x=>`<div class="row${x.d?' done':''}" data-i="${x.i}"><button class="ck" data-c="1" aria-label="叶った">✓</button><div class="tx"><div class="nm">${esc(x.n)}</div>${(x.m||x.memo)?`<div class="mm">${[x.m,x.memo].filter(Boolean).map(esc).join('・')}</div>`:''}${safe(x.u)?`<a class="lk" href="${esc(safe(x.u))}" target="_blank" rel="noopener">🔗 ${esc(host(x.u))}を見る</a>`:''}</div><div class="st">${stars(x.r)}</div><button class="ed" data-e="1" aria-label="編集">✎</button></div>`).join('')+'</div>'}).join('');
   $('list').innerHTML=secs||`<div class="empty">${F=='done'?'叶えたことがここに並びます✨':'右上の ＋ から<br>2027年に叶えたいことを入れてみましょう🕊️'}</div>`;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;render()});
-$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;
+$('list').addEventListener('click',e=>{if(e.target.closest('.lk'))return;const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;
   if(e.target.closest('[data-c]')){D[i].d=!D[i].d;if(D[i].d)toast();save();return}open(i)});
 function open(i){cur=i;const x=i==null?{n:'',r:0,m:'',c:T!='all'?T:'',memo:''}:D[i];
-  $('edT').textContent=i==null?'NEW WISH':'EDIT';$('fN').value=x.n;$('fMemo').value=x.memo||'';R=x.r||0;paintR();
+  $('edT').textContent=i==null?'NEW WISH':'EDIT';$('fN').value=x.n;$('fMemo').value=x.memo||'';$('fU').value=x.u||'';R=x.r||0;paintR();
   setPick('fM',x.m||'');setPick('fC',x.c&&x.c!='そのほか'?x.c:(i==null&&!x.c?'':x.c));$('fDel').style.display=i==null?'none':'';
   $('ed').classList.add('on');if(i==null)setTimeout(()=>$('fN').focus(),250)}
 $('add').onclick=()=>open(null);$('fX').onclick=()=>$('ed').classList.remove('on');
 $('fOK').onclick=()=>{const n=$('fN').value.trim();if(!n){$('fN').focus();return}
-  const x={n,r:R,m:pick('fM'),c:pick('fC')||'そのほか',memo:$('fMemo').value.trim()};
+  const x={n,r:R,m:pick('fM'),c:pick('fC')||'そのほか',memo:$('fMemo').value.trim(),u:$('fU').value.trim()};
   if(cur==null)D.push({...x,d:false,t:Date.now()});else D[cur]={...D[cur],...x};$('ed').classList.remove('on');save()};
 $('fDel').onclick=()=>{if(confirm('「'+D[cur].n+'」を削除しますか？')){D.splice(cur,1);$('ed').classList.remove('on');save()}};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('seg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');F=b.dataset.f;render()});
