@@ -144,6 +144,7 @@
   .cal .w { font-size:11px; opacity:.6; padding:4px 0; }
   .cal .d { border-radius:8px; padding:5px 0 4px; min-height:46px; font-size:13px; background:#fff; border:1px solid transparent; }
   .cal .d.out { background:none; }
+  .cal .d .mo { font-size:9px; opacity:.6; }
   .cal .d small { display:block; font-size:9px; color:var(--accent); margin-top:3px; }
   .cal .d.today { border-color:var(--ink); }
   .cal .d.sel { background:var(--green); border-color:var(--sage); }
@@ -251,7 +252,7 @@
     <button class="chip on" id="新しい順" onclick="並び('新しい順')">新しい順</button>
     <button class="chip" id="古い順" onclick="並び('古い順')">古い順</button>
   </div>
-  <div class="count"><span id="件数"></span><a id="全部" class="hidden" onclick="選択日 = 0; カレンダーを描く(); 一覧を描く()">全部見る</a></div>
+  <div class="count"><span id="件数"></span><a id="全部" class="hidden" onclick="選択日 = ''; カレンダーを描く(); 一覧を描く()">全部見る</a></div>
   <div id="一覧"></div>
   <button class="linkbtn" id="sortbtn" onclick="明細を日付順に()">スプシの明細を日付順にする</button>
 </div>
@@ -440,6 +441,9 @@
   const now = new Date();
   // 記録の日付の初期値：今日（スプシの年と今年が違う時は、スプシの年の同じ月日）
   const today = () => { const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(); const d = Math.min(now.getDate(), new Date(y, now.getMonth() + 1, 0).getDate()); return y + '-' + pad(now.getMonth() + 1) + '-' + pad(d); };
+  const 日付文字 = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const 日付から = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  const 月日 = s => Number(String(s).slice(5, 7)) + '/' + Number(String(s).slice(8, 10));
   const 半角 = s => String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
   const 数字だけ = s => 半角(s).replace(/[^0-9]/g, '');
   const 保存 = (k, v) => { try { localStorage.setItem('kakeibo:' + k, JSON.stringify(v)); } catch (e) {} };
@@ -457,7 +461,17 @@
   };
   const 通信エラー = e => /network|ネットワーク|failed to fetch|load failed|timeout|NetworkError|接続/i.test(String(e && e.message || e));
 
-  let 表示月 = now.getMonth() + 1, 並び方 = '新しい順', 選択日 = 0, data = null, 初期 = null, 今の画面 = '残高';
+  let 表示月 = now.getMonth() + 1, 並び方 = '新しい順', 選択日 = '', data = null, 初期 = null, 今の画面 = '残高';
+  let 月を選んだ = false, 読み始めた = false;
+  // 今日が入る月（スプシの「何日始まり」に合わせる。1日始まりなら今まで通り今月）
+  function 今の期間月() {
+    const k = 日付文字(now);
+    for (let m = 1; m <= 12; m++) { const c = 取出('月' + m, null); if (c && c.期間 && k >= c.期間.開始 && k <= c.期間.終了) return m; }
+    const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(), s = 初期 && Number(初期.日始まり) || 1;
+    let m = (now.getFullYear() - y) * 12 + now.getMonth() + 1;
+    if (s > 1 && now.getDate() < s) m -= 1;
+    return m >= 1 && m <= 12 ? m : now.getMonth() + 1;
+  }
   const sel = { 項目:'', 支払い方法:'', 評価:'', 収入項目:'', 入金方法:'' };
 
   // ---------- 画面切り替え ----------
@@ -476,11 +490,12 @@
     window.scrollTo(0, 0);
   }
   // 月送りは1月〜12月の中だけ（前の年の12月に回り込まない）
-  function 月を動かす(n) { const m = 表示月 + n; if (m < 1 || m > 12) return; 表示月 = m; 選択日 = 0; 月ボタン(); 読む(); }
+  function 月を動かす(n) { const m = 表示月 + n; if (m < 1 || m > 12) return; 表示月 = m; 選択日 = ''; 月を選んだ = true; 月ボタン(); 読む(); }
   function 月ボタン() { document.querySelectorAll('.month').forEach(el => { const b = el.querySelectorAll('button'); if (b.length < 2) return; b[0].disabled = 表示月 <= 1; b[b.length - 1].disabled = 表示月 >= 12; }); }
 
   // ---------- 読み込み（前回の内容をすぐ出して、裏で最新を読む） ----------
   function 読む() {
+    読み始めた = true;
     document.querySelectorAll('.月名').forEach(e => e.textContent = 表示月 + '月');
     const cache = 取出('月' + 表示月, null);
     if (cache) { data = cache; 描く(); $('sync').textContent = '更新中…'; }
@@ -518,7 +533,8 @@
     const 予算 = m.予算 || 0, 実績 = m.実績 || 0, 残 = m.残高 === null ? 予算 - 実績 : m.残高;
     $('残高').textContent = yen(残); $('残高').classList.toggle('minus', 残 < 0);
     const y = Number(m.年) || now.getFullYear(), last = new Date(y, 表示月, 0).getDate();
-    $('期間').textContent = y + '年 ' + 表示月 + '/1 - ' + 表示月 + '/' + last + '　やりくり費';
+    $('期間').textContent = data.期間 ? data.期間.開始.slice(0, 4) + '年 ' + 月日(data.期間.開始) + ' - ' + 月日(data.期間.終了) + '　やりくり費'
+      : y + '年 ' + 表示月 + '/1 - ' + 表示月 + '/' + last + '　やりくり費';
     $('予算額').textContent = yen(予算); $('使った額').textContent = yen(実績);
     $('tubes').innerHTML = m.袋.項目.map((x, k) => {
       const over = x.残り < 0, pc = 割合(x.残り, x.予算);
@@ -574,7 +590,8 @@
     const 今週あり = cur !== -1;
     if (!今週あり) cur = 0;
     const x = w[cur] || { 名前:'-', 期間:'', 予算:null, 使った:0, 残り:null };
-    $('今週名').textContent = (今週あり ? '今週　' : '') + x.名前 + '（' + 表示月 + '/' + x.期間.replace('〜', '〜' + 表示月 + '/') + '）';
+    const 週の期間 = x.開始 && x.終了 ? 月日(日付文字(new Date(x.開始))) + '〜' + 月日(日付文字(new Date(x.終了))) : 表示月 + '/' + x.期間.replace('〜', '〜' + 表示月 + '/');
+    $('今週名').textContent = (今週あり ? '今週　' : '') + x.名前 + '（' + 週の期間 + '）';
     $('今週残り').textContent = x.予算 === null ? '予算未設定' : yen(x.残り);
     $('今週残り').classList.toggle('minus', x.残り !== null && x.残り < 0);
     $('今週予算').textContent = x.予算 === null ? '-' : yen(x.予算);
@@ -619,51 +636,55 @@
   }
 
   // ---------- ③ カレンダー＋一覧 ----------
+  // 表示する期間：スプシの「から」の左右の日付（何日始まりに合わせる）。無ければ1日〜月末
   function カレンダーを描く() {
     const y = Number(data.今月.年) || now.getFullYear(), m0 = 表示月 - 1, start = data.今月.週の始まり;
-    const first = new Date(y, m0, 1).getDay(), last = new Date(y, m0 + 1, 0).getDate();
+    const P = data.期間;
+    const a = P ? 日付から(P.開始) : new Date(y, m0, 1), b = P ? 日付から(P.終了) : new Date(y, m0 + 1, 0);
     const names = ['日','月','火','水','木','金','土'];
     const byDay = {};
-    data.一覧.forEach(r => { if (r.日) byDay[r.日] = (byDay[r.日] || 0) + (Number(r.金額) || 0); });
+    data.一覧.forEach(r => { if (r.日付) byDay[r.日付] = (byDay[r.日付] || 0) + (Number(r.金額) || 0); });
+    const 今日 = 日付文字(now);
     let h = '';
     for (let i = 0; i < 7; i++) h += '<div class="w">' + names[(start + i) % 7] + '</div>';
-    const blank = (first - start + 7) % 7;
+    const blank = (a.getDay() - start + 7) % 7;
     for (let i = 0; i < blank; i++) h += '<div class="d out"></div>';
-    for (let d = 1; d <= last; d++) {
-      const isToday = y === now.getFullYear() && m0 === now.getMonth() && d === now.getDate();
-      h += '<div class="d' + (isToday ? ' today' : '') + (d === 選択日 ? ' sel' : '') + '" onclick="日を選ぶ(' + d + ')">' + d
-        + (byDay[d] ? '<small>' + Number(byDay[d]).toLocaleString() + '</small>' : '') + '</div>';
+    for (let d = new Date(a.getTime()), guard = 0; d <= b && guard < 62; d.setDate(d.getDate() + 1), guard++) {
+      const k = 日付文字(d), n = d.getDate();
+      // 期間の最初の日と、月が変わった日は「2/1」のように月も出す（1日始まりなら今まで通り数字だけ）
+      const label = (guard === 0 ? n !== 1 : n === 1) ? '<span class="mo">' + (d.getMonth() + 1) + '/</span>' + n : n;
+      h += '<div class="d' + (k === 今日 ? ' today' : '') + (k === 選択日 ? ' sel' : '') + '" onclick="日を選ぶ(\'' + k + '\')">' + label
+        + (byDay[k] ? '<small>' + Number(byDay[k]).toLocaleString() + '</small>' : '') + '</div>';
     }
     $('cal').innerHTML = h;
   }
   // 1回目のタップ：その日の明細を見る　2回目（選んでいる日をもう一度）：その日で記録
-  function 日を選ぶ(d) {
-    if (選択日 === d) { この日に記録(); return; }
-    選択日 = d; カレンダーを描く(); 一覧を描く();
-    const has = data.一覧.some(r => r.日 === d);
+  function 日を選ぶ(k) {
+    if (選択日 === k) { この日に記録(); return; }
+    選択日 = k; カレンダーを描く(); 一覧を描く();
+    const has = data.一覧.some(r => r.日付 === k);
     if (!has) この日に記録();
   }
   let 戻り先 = '';
   function この日に記録() {
-    const y = Number(data.今月.年) || now.getFullYear();
     新しく記録();
-    $('日付').value = y + '-' + pad(表示月) + '-' + pad(選択日); 日付表示();
+    $('日付').value = 選択日; 日付表示();
     戻り先 = '明細'; setTimeout(() => $('金額').focus(), 50);
   }
   function 並び(k) { 並び方 = k; ['新しい順','古い順'].forEach(x => $(x).classList.toggle('on', x === k)); 一覧を描く(); }
   let 表示中の一覧 = [];
   function 一覧を描く() {
-    表示中の一覧 = data.一覧.filter(r => !選択日 || r.日 === 選択日).sort((a, b) => {
+    表示中の一覧 = data.一覧.filter(r => !選択日 || r.日付 === 選択日).sort((a, b) => {
       if (!a.t !== !b.t) return a.t ? -1 : 1;
       return 並び方 === '新しい順' ? b.t - a.t : a.t - b.t;
     });
     const total = 表示中の一覧.reduce((s, r) => s + (Number(r.金額) || 0), 0);
-    $('件数').textContent = (選択日 ? 表示月 + '/' + 選択日 + '　' : '') + 表示中の一覧.length + '件　合計 ' + yen(total);
+    $('件数').textContent = (選択日 ? 月日(選択日) + '　' : '') + 表示中の一覧.length + '件　合計 ' + yen(total);
     $('全部').classList.toggle('hidden', !選択日);
     $('一覧').innerHTML = 表示中の一覧.map((r, i) => '<div class="row tap" onclick="記録を直す(' + i + ')"><span class="dt">' + (r.日付 ? Number(r.日付.slice(5, 7)) + '/' + Number(r.日付.slice(8)) : '日付なし') + '</span><span class="i">' + esc(r.項目)
       + (r.評価 === 'NG' ? '<span class="badge">NG</span>' : '')
       + '<span class="sub">' + esc([r.内容, r.支払い方法].filter(Boolean).join('・')) + '</span></span><span class="a">' + yen(r.金額) + '</span><span class="go">›</span></div>').join('')
-      + (選択日 ? '<div class="row tap" onclick="この日に記録()" style="justify-content:center;opacity:.75">＋ ' + 表示月 + '/' + 選択日 + ' に記録する</div>' : '')
+      + (選択日 ? '<div class="row tap" onclick="この日に記録()" style="justify-content:center;opacity:.75">＋ ' + 月日(選択日) + ' に記録する</div>' : '')
       || '<div class="row">まだありません</div>';
   }
   function 明細を日付順に() {
@@ -706,7 +727,8 @@
 
   // よく使う（この2か月の明細で、同じ「項目・内容・支払い方法」が2回以上あるもの）
   function よく使うを描く() {
-    const list = [].concat((取出('月' + (now.getMonth() + 1), null) || {}).一覧 || [], (取出('月' + ((now.getMonth() + 11) % 12 + 1), null) || {}).一覧 || []);
+    const cm = 今の期間月();
+    const list = [].concat((取出('月' + cm, null) || {}).一覧 || [], (取出('月' + ((cm + 10) % 12 + 1), null) || {}).一覧 || []);
     const cnt = {};
     const pay = {};
     list.forEach(r => { if (!r.内容) return; const k = r.項目 + '\t' + r.内容; cnt[k] = (cnt[k] || 0) + 1; const p = pay[k] = pay[k] || {}; p[r.支払い方法] = (p[r.支払い方法] || 0) + 1; });
@@ -729,12 +751,12 @@
     if (!rec.項目) return msg('項目を選んでください', 'err');
     if (rec.支払い方法) 保存('前回の支払い方法', rec.支払い方法);
     $('btn').disabled = true; msg(直す中 ? '保存中…' : '記録中…');
-    const m = Number(rec.日付.slice(5, 7));
     const p = 直す中 ? 呼ぶ('アプリ_支出を直す', 直す中, rec) : 呼ぶ('アプリ_支出を記録', rec);
     const editing = 直す中;
     p.then(r => {
       $('btn').disabled = false;
       受け取る(r);
+      const m = editing ? Number(r.移した月 || editing.月) : r.月;   // 書き込んだ月（何日始まりに合わせて決まる）
       if (editing) {
         if (m !== Number(editing.月)) 保存('月' + m, null);
         直すのをやめる(true); msg(''); 切替('明細'); トースト('✓ 記録を直しました');
@@ -744,7 +766,7 @@
       フォームを空に();
       msg(m + '月に記録しました 🌿' + (x ? '<br>' + esc(rec.項目) + 'の残り ' + yen(x.残り) : '') + '<a onclick="取り消す()">取り消す</a>', 'ok', true);
       最後の記録 = Object.assign({ 月: m }, rec);
-      if (m !== 表示月) { 表示月 = m; 読む(); }
+      if (m !== 表示月) { 表示月 = m; 選択日 = ''; 月を選んだ = true; 読む(); }
       よく使うを描く();
       if (戻り先 === '明細') { 戻り先 = ''; 切替('明細'); $('日付').value = today(); 日付表示(); トースト(m + '月に記録しました 🌿', '取り消す', 取り消す); }
     }).catch(e => {
@@ -1133,6 +1155,8 @@
     選ぶ('支払い方法', 取出('前回の支払い方法', ''));
     よく使うを描く();
     if (!直す中) { $('日付').value = today(); 日付表示(); }
+    // 最初に開く月：今日が入る期間の月（まだ自分で月を動かしていない時だけ）
+    if (!月を選んだ) { const m = 今の期間月(); if (m !== 表示月) { 表示月 = m; 選択日 = ''; if (読み始めた) 読む(); } }
   }
   function 家計簿を選びなおす() { 認証.選びなおす(); }
   { const f = 認証.ファイル(); if (f) $('つないでいる').textContent = 'つないでいる家計簿：' + f.name; }

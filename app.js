@@ -32,15 +32,18 @@ function アプリ_起動() {
     評価: 選択肢_(sheet, b.firstRow, b.firstCol + b.headers.indexOf('評価')),
     収入項目: inc ? 選択肢_(sheet, inc.firstRow, inc.col.項目) : [],
     入金方法: inc ? 選択肢_(sheet, inc.firstRow, inc.col.入金方法) : [],
-    年: 年_(sheet)
+    年: 年_(sheet),
+    日始まり: 日始まり_(sheet)
   };
 }
 
 // 1か月分（明細・残高・週予算・収入）
 function アプリ_月(month) {
   const sheet = 月シート_(month);
+  const p = 期間_(sheet);
   return {
     月: Number(month),
+    期間: p ? { 開始: 日付文字_(p.開始), 終了: 日付文字_(p.終了) } : null,
     一覧: 明細を読む_(sheet),
     今月: 今月の様子_(sheet),
     収入: 収入を読む_(sheet),
@@ -53,8 +56,8 @@ function アプリ_支出を記録(rec) {
   const d = 日付_(rec.日付);
   チェック_(rec);
   return ロック_(() => {
-    const sheet = 月シート_(d.getMonth() + 1);
-    年の確認_(sheet, d);
+    const month = 期間の月_(d);
+    const sheet = 月シート_(month);
     let hit = 空き行_(sheet);
     if (!hit) {
       明細を増やす_(sheet);
@@ -63,7 +66,7 @@ function アプリ_支出を記録(rec) {
     }
     明細に書く_(sheet, hit.b, hit.row, Object.assign({}, rec, { 日付: d }));
     if (アプリ設定_.入力後に日付順にする) 明細を日付順_(sheet);
-    return 書いた後_(() => アプリ_月(d.getMonth() + 1));
+    return 書いた後_(() => アプリ_月(month));
   });
 }
 
@@ -75,14 +78,12 @@ function アプリ_支出を直す(old, rec) {
     const oldSheet = 月シート_(old.月);
     const hit = 同じ明細_(oldSheet, old);
     if (!hit) throw new Error('元の記録が見つかりませんでした（スプシ側で変わったかもしれません）。画面を更新してください');
-    const newMonth = d.getMonth() + 1;
+    const newMonth = 期間の月_(d);
     if (newMonth === Number(old.月)) {
-      年の確認_(oldSheet, d);
       明細に書く_(oldSheet, hit.b, hit.row, Object.assign({}, rec, { 日付: d }));
     } else {
       // 別の月に移す：新しい月に書いてから、元を消す
       const sheet = 月シート_(newMonth);
-      年の確認_(sheet, d);
       let to = 空き行_(sheet);
       if (!to) { 明細を増やす_(sheet); to = 空き行_(sheet); }
       if (!to) throw new Error(sheet.getName() + 'の明細に空きがありません');
@@ -91,7 +92,7 @@ function アプリ_支出を直す(old, rec) {
       明細を消す_(oldSheet, hit.b, hit.row);
     }
     if (アプリ設定_.入力後に日付順にする) 明細を日付順_(oldSheet);
-    return 書いた後_(() => アプリ_月(old.月));
+    return 書いた後_(() => Object.assign(アプリ_月(old.月), { 移した月: newMonth }));
   });
 }
 
@@ -313,6 +314,52 @@ function 年の確認_(sheet, d) {
   const y = sheet.getRange('B2').getValue();
   if (Number(y) > 2000 && Number(y) !== d.getFullYear())
     throw new Error('このスプシは' + y + '年用です（' + d.getFullYear() + '年の日付は入れられません）');
+}
+
+// 月シートの期間（「から」の左右の日付）。「何日始まり」が1日以外だと月をまたぐ
+// 例：1月シートで25日始まり → 1/25〜2/24
+function 期間_(sheet) {
+  const v = sheet.getRange(1, 1, Math.min(sheet.getLastRow(), 20), Math.min(sheet.getLastColumn(), 20)).getValues();
+  for (const row of v) {
+    const i = row.findIndex(x => typeof x === 'string' && x.trim() === 'から');
+    if (i < 1) continue;
+    let s = null, e = null;
+    for (let k = i - 1; k >= 0 && !s; k--) if (row[k] instanceof Date && !isNaN(row[k].getTime())) s = row[k];
+    for (let k = i + 1; k < row.length && !e; k++) if (row[k] instanceof Date && !isNaN(row[k].getTime())) e = row[k];
+    if (!s || !e) return null;
+    return { 開始: new Date(s.getFullYear(), s.getMonth(), s.getDate()), 終了: new Date(e.getFullYear(), e.getMonth(), e.getDate()) };
+  }
+  return null;
+}
+
+// 設定の「何日始まり」（見つからなければ 1）
+function 日始まり_(sheet) {
+  const v = sheet.getRange(1, 1, Math.min(sheet.getLastRow(), 20), Math.min(sheet.getLastColumn(), 20)).getValues();
+  for (const row of v) {
+    const i = row.findIndex(x => 見出し名_(x) === '何日始まり');
+    if (i === -1) continue;
+    for (let k = i + 1; k < row.length && k < i + 5; k++) { const n = Number(row[k]); if (row[k] !== '' && n >= 1 && n <= 31) return Math.floor(n); }
+    return 1;
+  }
+  return 1;
+}
+
+// 日付が入る月シート（1〜12）。シートの期間（何日始まり）で決める
+function 期間の月_(d) {
+  const cm = d.getMonth() + 1;
+  const y = 年_(月シート_(cm));
+  let m = Math.max(1, Math.min(12, (d.getFullYear() - y) * 12 + cm));
+  for (let n = 0; n < 4; n++) {
+    const sheet = 月シート_(m);
+    const p = 期間_(sheet);
+    if (!p) { 年の確認_(sheet, d); return m; }   // 期間のセルが無い古い形：今まで通り日付の月
+    if (d >= p.開始 && d <= p.終了) return m;
+    const next = d < p.開始 ? m - 1 : m + 1;
+    if (next < 1 || next > 12) break;
+    m = next;
+  }
+  if (d.getFullYear() !== y) throw new Error('このスプシは' + y + '年用です（' + d.getFullYear() + '年の日付は入れられません）');
+  throw new Error((d.getMonth() + 1) + '/' + d.getDate() + ' はこの家計簿のどの月の期間にも入っていません（1月シートの始まりより前です）');
 }
 
 function 日付_(s) {
