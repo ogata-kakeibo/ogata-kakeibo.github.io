@@ -32,15 +32,19 @@ function アプリ_起動() {
     評価: 選択肢_(sheet, b.firstRow, b.firstCol + b.headers.indexOf('評価')),
     収入項目: inc ? 選択肢_(sheet, inc.firstRow, inc.col.項目) : [],
     入金方法: inc ? 選択肢_(sheet, inc.firstRow, inc.col.入金方法) : [],
-    年: 年_(sheet)
+    年: 年_(sheet),
+    日始まり: 日始まり_(sheet),
+    今の月: (() => { try { const t = new Date(); return 期間の月_(new Date(t.getFullYear(), t.getMonth(), t.getDate())); } catch (e) { if (e instanceof Error) return null; throw e; } })()   // シート読み込み待ちの合図は外へ
   };
 }
 
 // 1か月分（明細・残高・週予算・収入）
 function アプリ_月(month) {
   const sheet = 月シート_(month);
+  const p = 期間_(sheet);
   return {
     月: Number(month),
+    期間: p ? { 開始: 日付文字_(p.開始), 終了: 日付文字_(p.終了) } : null,
     一覧: 明細を読む_(sheet),
     今月: 今月の様子_(sheet),
     収入: 収入を読む_(sheet),
@@ -53,8 +57,8 @@ function アプリ_支出を記録(rec) {
   const d = 日付_(rec.日付);
   チェック_(rec);
   return ロック_(() => {
-    const sheet = 月シート_(d.getMonth() + 1);
-    年の確認_(sheet, d);
+    const month = 期間の月_(d);
+    const sheet = 月シート_(month);
     let hit = 空き行_(sheet);
     if (!hit) {
       明細を増やす_(sheet);
@@ -63,7 +67,7 @@ function アプリ_支出を記録(rec) {
     }
     明細に書く_(sheet, hit.b, hit.row, Object.assign({}, rec, { 日付: d }));
     if (アプリ設定_.入力後に日付順にする) 明細を日付順_(sheet);
-    return 書いた後_(() => アプリ_月(d.getMonth() + 1));
+    return 書いた後_(() => アプリ_月(month));
   });
 }
 
@@ -75,14 +79,12 @@ function アプリ_支出を直す(old, rec) {
     const oldSheet = 月シート_(old.月);
     const hit = 同じ明細_(oldSheet, old);
     if (!hit) throw new Error('元の記録が見つかりませんでした（スプシ側で変わったかもしれません）。画面を更新してください');
-    const newMonth = d.getMonth() + 1;
+    const newMonth = 期間の月_(d);
     if (newMonth === Number(old.月)) {
-      年の確認_(oldSheet, d);
       明細に書く_(oldSheet, hit.b, hit.row, Object.assign({}, rec, { 日付: d }));
     } else {
       // 別の月に移す：新しい月に書いてから、元を消す
       const sheet = 月シート_(newMonth);
-      年の確認_(sheet, d);
       let to = 空き行_(sheet);
       if (!to) { 明細を増やす_(sheet); to = 空き行_(sheet); }
       if (!to) throw new Error(sheet.getName() + 'の明細に空きがありません');
@@ -91,7 +93,7 @@ function アプリ_支出を直す(old, rec) {
       明細を消す_(oldSheet, hit.b, hit.row);
     }
     if (アプリ設定_.入力後に日付順にする) 明細を日付順_(oldSheet);
-    return 書いた後_(() => アプリ_月(old.月));
+    return 書いた後_(() => Object.assign(アプリ_月(old.月), { 移した月: newMonth }));
   });
 }
 
@@ -313,6 +315,122 @@ function 年の確認_(sheet, d) {
   const y = sheet.getRange('B2').getValue();
   if (Number(y) > 2000 && Number(y) !== d.getFullYear())
     throw new Error('このスプシは' + y + '年用です（' + d.getFullYear() + '年の日付は入れられません）');
+}
+
+// 月シートの期間（「から」の左右の日付）。「何日始まり」が1日以外だと月をまたぐ
+// 例：1月シートで25日始まり → 1/25〜2/24
+function 期間_(sheet) {
+  const v = sheet.getRange(1, 1, Math.min(sheet.getLastRow(), 20), Math.min(sheet.getLastColumn(), 20)).getValues();
+  for (const row of v) {
+    const i = row.findIndex(x => typeof x === 'string' && x.trim() === 'から');
+    if (i < 1) continue;
+    let s = null, e = null;
+    for (let k = i - 1; k >= 0 && !s; k--) if (row[k] instanceof Date && !isNaN(row[k].getTime())) s = row[k];
+    for (let k = i + 1; k < row.length && !e; k++) if (row[k] instanceof Date && !isNaN(row[k].getTime())) e = row[k];
+    if (!s || !e) return null;
+    return { 開始: new Date(s.getFullYear(), s.getMonth(), s.getDate()), 終了: new Date(e.getFullYear(), e.getMonth(), e.getDate()) };
+  }
+  return null;
+}
+
+// 設定の「何日始まり」（見つからなければ 1）
+function 日始まり_(sheet) {
+  const v = sheet.getRange(1, 1, Math.min(sheet.getLastRow(), 20), Math.min(sheet.getLastColumn(), 20)).getValues();
+  for (const row of v) {
+    const i = row.findIndex(x => 見出し名_(x) === '何日始まり');
+    if (i === -1) continue;
+    for (let k = i + 1; k < row.length && k < i + 5; k++) { const n = Number(row[k]); if (row[k] !== '' && n >= 1 && n <= 31) return Math.floor(n); }
+    return 1;
+  }
+  return 1;
+}
+
+// 日付が入る月シート（1〜12）。シートの期間（何日始まり）で決める
+function 期間の月_(d) {
+  const cm = d.getMonth() + 1;
+  const y = 年_(月シート_(cm));
+  let m = Math.max(1, Math.min(12, (d.getFullYear() - y) * 12 + cm));
+  for (let n = 0; n < 4; n++) {
+    const sheet = 月シート_(m);
+    const p = 期間_(sheet);
+    if (!p) { 年の確認_(sheet, d); return m; }   // 期間のセルが無い古い形：今まで通り日付の月
+    if (d >= p.開始 && d <= p.終了) return m;
+    const next = d < p.開始 ? m - 1 : m + 1;
+    if (next < 1 || next > 12) break;
+    m = next;
+  }
+  // どの期間にも入らない日付：前の版と同じく、日付の月のシートに入れる（同じ年なら）
+  if (d.getFullYear() !== y) throw new Error('このスプシは' + y + '年用です（' + d.getFullYear() + '年の日付は入れられません）');
+  return cm;
+}
+
+// ---------- 始まりの設定（何日始まり・1月分を前の月からにするか・何曜始まり） ----------
+const 曜日の選択肢_ = ['月曜始まり', '土曜始まり', '日曜始まり'];
+
+// 月シートの設定セルの場所を探して、形が想定どおりか確かめる（違えば止める）
+function 始まりのセル_(sheet) {
+  const name = sheet.getName();
+  const nr = Math.min(sheet.getLastRow(), 20), nc = Math.min(sheet.getLastColumn(), 20);
+  const v = sheet.getRange(1, 1, nr, nc).getValues(), f = sheet.getRange(1, 1, nr, nc).getFormulas();
+  const find = t => { for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) if (見出し名_(v[r][c]) === t) return { r: r, c: c }; return null; };
+  const 止める = why => { throw new Error(name + 'シートの形がアプリの想定と違うので、保存をやめました（' + why + '）。スプシで直接設定してください'); };
+  const 日 = find('何日始まり'), 曜 = find('何曜始まり'), から = find('から');
+  if (!日) 止める('「何日始まり」が見つかりません');
+  if (!曜) 止める('「何曜始まり」が見つかりません');
+  if (!から) 止める('期間の「から」が見つかりません');
+  const 右 = p => { for (let c = p.c + 1; c < nc && c <= p.c + 4; c++) if (v[p.r][c] !== '' || f[p.r][c] !== '') return c; return -1; };
+  const 日c = 右(日), 曜c = 右(曜);
+  if (日c === -1 || f[日.r][日c] !== '' || typeof v[日.r][日c] !== 'number') 止める('何日始まりの数字が見つかりません');
+  if (曜c === -1 || f[曜.r][曜c] !== '' || 曜日の選択肢_.indexOf(String(v[曜.r][曜c]).trim()) === -1) 止める('何曜始まりの選択が見つかりません');
+  let 開始c = -1;
+  for (let c = から.c - 1; c >= 0; c--) if (f[から.r][c] !== '') { 開始c = c; break; }
+  if (開始c === -1) 止める('期間の開始日の式が見つかりません');
+  const m = f[から.r][開始c].replace(/\s+/g, '').match(/^=DATE\(([^,()]+),([^,()]+),([^,()]+)\)$/i);
+  if (!m) 止める('期間の開始日の式が DATE(年,月,日) ではありません');
+  const 日セル = 列記号_(日c + 1) + (日.r + 1);
+  if (m[3].replace(/\$/g, '').toUpperCase() !== 日セル) 止める('開始日の式が「何日始まり」のセルを見ていません');
+  const 月式 = m[2].replace(/-1$/, '');
+  if (!/^\$?[A-Z]+\$?\d+$/i.test(月式)) 止める('開始日の式の月の部分が想定と違います');
+  let 終了ok = false;
+  for (let c = から.c + 1; c < nc && c <= から.c + 4; c++) if (/EDATE/i.test(f[から.r][c]) && f[から.r][c].replace(/\$/g, '').toUpperCase().indexOf(列記号_(開始c + 1) + (から.r + 1)) !== -1) 終了ok = true;
+  if (!終了ok) 止める('期間の終了日の式が想定と違います');
+  return {
+    日: { r: 日.r + 1, c: 日c + 1, 値: v[日.r][日c] },
+    曜: { r: 曜.r + 1, c: 曜c + 1, 値: String(v[曜.r][曜c]).trim() },
+    開始: { r: から.r + 1, c: 開始c + 1, 年式: m[1], 月式: 月式, 日式: m[3], 前の月: m[2] !== 月式 }
+  };
+}
+function 列記号_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+// 今の設定（1月シートの設定。12か月でそろっているかも返す）
+function アプリ_始まりの設定() {
+  const list = [];
+  for (let m = 1; m <= 12; m++) {
+    const x = 始まりのセル_(月シート_(m));
+    list.push({ 月: m, 日: x.日.値, 曜: x.曜.値, 前の月: x.開始.前の月 });
+  }
+  const a = list[0];
+  return { 日: a.日, 曜: a.曜, 前の月: a.前の月, 年: 年_(月シート_(1)),
+    そろっている: list.every(x => x.日 === a.日 && x.曜 === a.曜 && x.前の月 === a.前の月) };
+}
+
+// 12か月分に保存  set = {日: 1〜28, 曜: '月曜始まり' など, 前の月: true/false}
+// 先に12枚ぜんぶの形を確かめてから書く（途中で止まって半分だけ変わることがないように）。記録・週予算の金額は触らない
+function アプリ_始まりを保存(set) {
+  const n = Number(set && set.日);
+  if (!(n >= 1 && n <= 28 && Math.floor(n) === n)) throw new Error('何日始まりは 1〜28 の中で選んでください');
+  if (曜日の選択肢_.indexOf(set.曜) === -1) throw new Error('何曜始まりを選んでください');
+  const 前 = set.前の月 === true;
+  const all = [];
+  for (let m = 1; m <= 12; m++) { const sheet = 月シート_(m); all.push({ sheet: sheet, x: 始まりのセル_(sheet) }); }
+  const 変わる = all.some(({ x }) => x.日.値 !== n || x.曜.値 !== set.曜 || x.開始.前の月 !== 前);
+  // 開始日の式も毎回書く：式がまざると sheets.js が1回のまとめた更新で送るので、全部入るか、何も変わらないかのどちらかになる
+  if (変わる) all.forEach(({ sheet, x }) => {
+    if (x.日.値 !== n) sheet.getRange(x.日.r, x.日.c).setValue(n);
+    if (x.曜.値 !== set.曜) sheet.getRange(x.曜.r, x.曜.c).setValue(set.曜);
+    sheet.getRange(x.開始.r, x.開始.c).setFormula('=DATE(' + x.開始.年式 + ',' + x.開始.月式 + (前 ? '-1' : '') + ',' + x.開始.日式 + ')');
+  });
+  return 書いた後_(() => アプリ_始まりの設定());
 }
 
 function 日付_(s) {
