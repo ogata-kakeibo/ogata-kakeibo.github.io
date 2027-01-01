@@ -359,8 +359,9 @@ function 期間の月_(d) {
     if (next < 1 || next > 12) break;
     m = next;
   }
+  // どの期間にも入らない日付：前の版と同じく、日付の月のシートに入れる（同じ年なら）
   if (d.getFullYear() !== y) throw new Error('このスプシは' + y + '年用です（' + d.getFullYear() + '年の日付は入れられません）');
-  throw new Error((d.getMonth() + 1) + '/' + d.getDate() + ' はこの家計簿のどの月の期間にも入っていません（1月シートの始まりより前です）');
+  return cm;
 }
 
 function 日付_(s) {
