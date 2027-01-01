@@ -364,6 +364,75 @@ function 期間の月_(d) {
   return cm;
 }
 
+// ---------- 始まりの設定（何日始まり・1月分を前の月からにするか・何曜始まり） ----------
+const 曜日の選択肢_ = ['月曜始まり', '土曜始まり', '日曜始まり'];
+
+// 月シートの設定セルの場所を探して、形が想定どおりか確かめる（違えば止める）
+function 始まりのセル_(sheet) {
+  const name = sheet.getName();
+  const nr = Math.min(sheet.getLastRow(), 20), nc = Math.min(sheet.getLastColumn(), 20);
+  const v = sheet.getRange(1, 1, nr, nc).getValues(), f = sheet.getRange(1, 1, nr, nc).getFormulas();
+  const find = t => { for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) if (見出し名_(v[r][c]) === t) return { r: r, c: c }; return null; };
+  const 止める = why => { throw new Error(name + 'シートの形がアプリの想定と違うので、保存をやめました（' + why + '）。スプシで直接設定してください'); };
+  const 日 = find('何日始まり'), 曜 = find('何曜始まり'), から = find('から');
+  if (!日) 止める('「何日始まり」が見つかりません');
+  if (!曜) 止める('「何曜始まり」が見つかりません');
+  if (!から) 止める('期間の「から」が見つかりません');
+  const 右 = p => { for (let c = p.c + 1; c < nc && c <= p.c + 4; c++) if (v[p.r][c] !== '' || f[p.r][c] !== '') return c; return -1; };
+  const 日c = 右(日), 曜c = 右(曜);
+  if (日c === -1 || f[日.r][日c] !== '' || typeof v[日.r][日c] !== 'number') 止める('何日始まりの数字が見つかりません');
+  if (曜c === -1 || f[曜.r][曜c] !== '' || 曜日の選択肢_.indexOf(String(v[曜.r][曜c]).trim()) === -1) 止める('何曜始まりの選択が見つかりません');
+  let 開始c = -1;
+  for (let c = から.c - 1; c >= 0; c--) if (f[から.r][c] !== '') { 開始c = c; break; }
+  if (開始c === -1) 止める('期間の開始日の式が見つかりません');
+  const m = f[から.r][開始c].replace(/\s+/g, '').match(/^=DATE\(([^,()]+),([^,()]+),([^,()]+)\)$/i);
+  if (!m) 止める('期間の開始日の式が DATE(年,月,日) ではありません');
+  const 日セル = 列記号_(日c + 1) + (日.r + 1);
+  if (m[3].replace(/\$/g, '').toUpperCase() !== 日セル) 止める('開始日の式が「何日始まり」のセルを見ていません');
+  const 月式 = m[2].replace(/-1$/, '');
+  if (!/^\$?[A-Z]+\$?\d+$/i.test(月式)) 止める('開始日の式の月の部分が想定と違います');
+  let 終了ok = false;
+  for (let c = から.c + 1; c < nc && c <= から.c + 4; c++) if (/EDATE/i.test(f[から.r][c]) && f[から.r][c].replace(/\$/g, '').toUpperCase().indexOf(列記号_(開始c + 1) + (から.r + 1)) !== -1) 終了ok = true;
+  if (!終了ok) 止める('期間の終了日の式が想定と違います');
+  return {
+    日: { r: 日.r + 1, c: 日c + 1, 値: v[日.r][日c] },
+    曜: { r: 曜.r + 1, c: 曜c + 1, 値: String(v[曜.r][曜c]).trim() },
+    開始: { r: から.r + 1, c: 開始c + 1, 年式: m[1], 月式: 月式, 日式: m[3], 前の月: m[2] !== 月式 }
+  };
+}
+function 列記号_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+// 今の設定（1月シートの設定。12か月でそろっているかも返す）
+function アプリ_始まりの設定() {
+  const list = [];
+  for (let m = 1; m <= 12; m++) {
+    const x = 始まりのセル_(月シート_(m));
+    list.push({ 月: m, 日: x.日.値, 曜: x.曜.値, 前の月: x.開始.前の月 });
+  }
+  const a = list[0];
+  return { 日: a.日, 曜: a.曜, 前の月: a.前の月, 年: 年_(月シート_(1)),
+    そろっている: list.every(x => x.日 === a.日 && x.曜 === a.曜 && x.前の月 === a.前の月) };
+}
+
+// 12か月分に保存  set = {日: 1〜28, 曜: '月曜始まり' など, 前の月: true/false}
+// 先に12枚ぜんぶの形を確かめてから書く（途中で止まって半分だけ変わることがないように）。記録・週予算の金額は触らない
+function アプリ_始まりを保存(set) {
+  const n = Number(set && set.日);
+  if (!(n >= 1 && n <= 28 && Math.floor(n) === n)) throw new Error('何日始まりは 1〜28 の中で選んでください');
+  if (曜日の選択肢_.indexOf(set.曜) === -1) throw new Error('何曜始まりを選んでください');
+  const 前 = set.前の月 === true;
+  const all = [];
+  for (let m = 1; m <= 12; m++) { const sheet = 月シート_(m); all.push({ sheet: sheet, x: 始まりのセル_(sheet) }); }
+  const 変わる = all.some(({ x }) => x.日.値 !== n || x.曜.値 !== set.曜 || x.開始.前の月 !== 前);
+  // 開始日の式も毎回書く：式がまざると sheets.js が1回のまとめた更新で送るので、全部入るか、何も変わらないかのどちらかになる
+  if (変わる) all.forEach(({ sheet, x }) => {
+    if (x.日.値 !== n) sheet.getRange(x.日.r, x.日.c).setValue(n);
+    if (x.曜.値 !== set.曜) sheet.getRange(x.曜.r, x.曜.c).setValue(set.曜);
+    sheet.getRange(x.開始.r, x.開始.c).setFormula('=DATE(' + x.開始.年式 + ',' + x.開始.月式 + (前 ? '-1' : '') + ',' + x.開始.日式 + ')');
+  });
+  return 書いた後_(() => アプリ_始まりの設定());
+}
+
 function 日付_(s) {
   const p = String(s).split('-').map(Number);
   const d = new Date(p[0], p[1] - 1, p[2]);

@@ -135,6 +135,8 @@
       for (let i = 0; i < this.nr; i++) for (let j = 0; j < this.nc; j++) this.sheet.ctx.書く(this.sheet, this.row + i, this.col + j, v);
       return this;
     }
+    // 式を入れる（送るときはスプシに式として入る）
+    setFormula(f) { this.sheet.ctx.書く(this.sheet, this.row, this.col, { 式: String(f) }); return this; }
     setValues(vals) {
       if (vals.length !== this.nr || vals.some(r => r.length !== this.nc)) throw new Error('setValues の大きさが範囲と合いません');
       vals.forEach((r, i) => r.forEach((v, j) => this.sheet.ctx.書く(this.sheet, this.row + i, this.col + j, v)));
@@ -172,6 +174,12 @@
       const s = sheet.s;
       if (r > s.rows || c > s.cols) throw new Error(s.title + 'の表の外には書けません');
       if (v === null || v === undefined) v = '';
+      if (v && typeof v === 'object' && v.式 !== undefined) {
+        s.V[r - 1][c - 1] = ''; s.D[r - 1][c - 1] = ''; s.F[r - 1][c - 1] = v.式;
+        if (!this.待ち.has(s.title)) this.待ち.set(s.title, new Map());
+        this.待ち.get(s.title).set(r + ',' + c, v);
+        return;
+      }
       s.V[r - 1][c - 1] = v instanceof Date ? new Date(v.getTime()) : v;
       s.D[r - 1][c - 1] = v instanceof Date ? 日付の表示(v) : (typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v));
       s.F[r - 1][c - 1] = '';
@@ -224,6 +232,25 @@
     }
     忘れる() { this.読んだ.clear(); }
     async 送る(待ち) {
+      // 式がまざる書き込み（始まりの設定など）は、1回のまとめた更新で送る：どこかで失敗したら何も変わらない
+      let 式あり = false;
+      待ち.forEach(cells => cells.forEach(v => { if (v && typeof v === 'object' && v.式 !== undefined) 式あり = true; }));
+      if (式あり) {
+        const requests = [];
+        待ち.forEach((cells, title) => cells.forEach((v, key) => {
+          const [r, c] = key.split(',').map(Number);
+          let uv;
+          if (v && typeof v === 'object' && v.式 !== undefined) uv = { formulaValue: v.式 };
+          else if (v instanceof Date) uv = { numberValue: (Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) - Date.UTC(1899, 11, 30)) / 86400000 };
+          else if (typeof v === 'number') uv = { numberValue: v };
+          else if (typeof v === 'boolean') uv = { boolValue: v };
+          else uv = { stringValue: String(v) };
+          requests.push({ updateCells: { range: { sheetId: this.名前.get(title), startRowIndex: r - 1, endRowIndex: r, startColumnIndex: c - 1, endColumnIndex: c },
+            rows: [{ values: [{ userEnteredValue: uv }] }], fields: 'userEnteredValue' } });
+        }));
+        await this.api(':batchUpdate', { method: 'POST', body: { requests } });
+        return;
+      }
       const raw = [], user = [];
       待ち.forEach((cells, title) => cells.forEach((v, key) => {
         const [r, c] = key.split(',').map(Number);
@@ -288,7 +315,9 @@
   // 先に読んでおくと速いシート（なくても動く。足りなければ読み込んでやり直す）
   const 先読み = {
     アプリ_まとめ: ['固定費内訳表', '特別費', '年間収支', '積立計画表', '①積立', '②積立', '総資産', 'クレカ請求額', 'list'],
-    アプリ_特別費: ['特別費']
+    アプリ_特別費: ['特別費'],
+    アプリ_始まりの設定: Array.from({ length: 12 }, (_, i) => (i + 1) + '月'),
+    アプリ_始まりを保存: Array.from({ length: 12 }, (_, i) => (i + 1) + '月')
   };
   const 月の名 = m => Number(m) + '月';
   function 先読みの名前(fn, args) {

@@ -167,6 +167,8 @@
   .tile { border:0; border-radius:14px; padding:16px 12px 14px; font:inherit; color:var(--ink); text-align:left; min-height:84px; display:flex; flex-direction:column; justify-content:space-between; }
   .tile b { font-size:15px; } .tile small { font-size:10px; opacity:.65; font-weight:400; line-height:1.5; }
   .tile .ic { font-size:20px; }
+  select.sel { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235B4D45' stroke-width='1.5'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 14px center !important; width:100%; padding:11px 12px; font:inherit; font-size:15px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); -webkit-appearance:none; appearance:none; }
+  .rei .fr { grid-template-columns:64px minmax(0,1fr); } .rei .fr span:last-child { text-align:right; }
   .menuh { font-size:12px; opacity:.7; margin:18px 2px 8px; }
 
   /* チェックリスト（日用品・ふるさと納税） */
@@ -310,10 +312,30 @@
     <button class="tile" style="background:#EEF1EA" onclick="見るページ('年間')"><span class="ic">📊</span><b>年間収支</b><small>収入・支出・貯蓄の推移</small></button>
     <button class="tile" style="background:#F6ECEA" onclick="見るページ('資産')"><span class="ic">💰</span><b>総資産</b><small>資産の推移と目標</small></button>
   </div>
+  <button class="linkbtn" onclick="始まりを開く()">🗓 始まりの設定（お給料日・曜日）</button>
   <button class="linkbtn" onclick="全部読み直す()">↻ スプシから読み直す</button>
   <div class="つないでいる" id="つないでいる"></div>
   <button class="linkbtn" onclick="家計簿を選びなおす()">⚙︎ 家計簿を選びなおす</button>
   <a class="linkbtn" href="guide.html" style="display:block;text-align:center;text-decoration:none">📖 使い方を見る</a>
+</div>
+
+<!-- 始まりの設定（何日始まり・1月分の始まり・何曜始まり） -->
+<div class="wrap hidden" id="画面始まり">
+  <a class="back" onclick="切替('メニュー')">‹ メニュー</a>
+  <div class="card big blue"><div class="head">
+    <div><small>家計簿の1か月の区切り</small><div><b id="始まり今">読み込み中…</b></div></div>
+  </div></div>
+  <div class="label">何日始まり <small>お給料日に合わせるなど</small></div>
+  <select class="sel" id="始まり日" onchange="始まりの例()"></select>
+  <div class="label">1月分の始まり</div>
+  <div class="seg" id="始まり前"><button data-k="0" onclick="始まり選ぶ('前', false)">1/1から</button><button data-k="1" onclick="始まり選ぶ('前', true)">前の年の12/1から</button></div>
+  <div class="label">何曜始まり <small>カレンダーと週予算の区切り</small></div>
+  <div class="seg" id="始まり曜"><button data-k="月曜始まり" onclick="始まり選ぶ('曜', '月曜始まり')">月曜</button><button data-k="土曜始まり" onclick="始まり選ぶ('曜', '土曜始まり')">土曜</button><button data-k="日曜始まり" onclick="始まり選ぶ('曜', '日曜始まり')">日曜</button></div>
+  <div class="label">この設定だと</div>
+  <div class="fukuro rei" id="始まり例"></div>
+  <div class="note" id="始まり注意">保存すると、1月〜12月の12枚のシートの設定がまとめて変わります。<br>・入力した記録や週予算の金額はそのまま残ります<br>・週の区切りが変わるので、週予算の金額は見直してください<br>・期間から外れた日付の記録は、一覧には残りますが、週ごとの「使った金額」には入りません</div>
+  <button class="save" id="始まり保存" onclick="始まりを保存()" disabled>✓ 12か月分に保存する</button>
+  <div class="msg" id="始まりmsg"></div>
 </div>
 
 <!-- 見るだけのページ -->
@@ -477,8 +499,8 @@
   const sel = { 項目:'', 支払い方法:'', 評価:'', 収入項目:'', 入金方法:'' };
 
   // ---------- 画面切り替え ----------
-  const 画面一覧 = ['残高','週','明細','記録','メニュー','固定費','特別費','年間','積立','資産','クレカ','リスト','リスト入力'];
-  const タブ = { 残高:'残高', 週:'週', 明細:'明細', 記録:'記録', メニュー:'メニュー', 固定費:'メニュー', 特別費:'メニュー', 年間:'メニュー', 積立:'メニュー', 資産:'メニュー', クレカ:'メニュー', リスト:'メニュー', リスト入力:'メニュー' };
+  const 画面一覧 = ['始まり','残高','週','明細','記録','メニュー','固定費','特別費','年間','積立','資産','クレカ','リスト','リスト入力'];
+  const タブ = { 始まり:'メニュー', 残高:'残高', 週:'週', 明細:'明細', 記録:'記録', メニュー:'メニュー', 固定費:'メニュー', 特別費:'メニュー', 年間:'メニュー', 積立:'メニュー', 資産:'メニュー', クレカ:'メニュー', リスト:'メニュー', リスト入力:'メニュー' };
   function 切替(name) {
     if (name !== '週' && 週編集中) 週予算編集(false);
     if (今の画面 === '記録' && name !== '記録' && 直す中) 直すのをやめる(true);
@@ -1147,6 +1169,53 @@
         m.予算 = m.明細.reduce((s, x) => s + (Number(x.予算) || 0), 0); m.実績 = m.明細.reduce((s, x) => s + (Number(x.実績) || 0), 0); m.残高 = m.予算 - m.実績; }
       切替('特別費'); try { 特別費を描く(); } catch (e) {}
     } else { 切替('リスト'); リストを描く(); }
+  }
+
+  // ---------- 始まりの設定 ----------
+  let 始まり = null;   // {日, 曜, 前の月, 年}
+  function 始まりを開く() {
+    切替('始まり');
+    $('始まり保存').disabled = true; $('始まりmsg').textContent = ''; $('始まりmsg').className = 'msg';
+    $('始まり今').textContent = '読み込み中…'; $('始まり例').innerHTML = '';
+    呼ぶ('アプリ_始まりの設定').then(r => {
+      始まり = { 日: Math.min(28, Math.max(1, Number(r.日) || 1)), 曜: r.曜, 前の月: !!r.前の月, 年: Number(r.年) || now.getFullYear() };
+      $('始まり日').innerHTML = Array.from({ length: 28 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '日始まり' + (i === 0 ? '（ふつうのカレンダー）' : '') + '</option>').join('');
+      $('始まり日').value = 始まり.日;
+      $('始まり今').textContent = '今：' + r.日 + '日始まり・' + String(r.曜).replace('始まり', '') + '始まり';
+      const 注 = [];
+      if (Number(r.日) > 28) 注.push('今は' + r.日 + '日始まりです。29〜31日始まりは短い月で期間がずれるので、アプリでは28日までで選べます');
+      if (!r.そろっている) 注.push('月によって設定がちがいます。保存すると、全部の月がこの設定になります');
+      $('始まりmsg').innerHTML = 注.map(esc).join('<br>'); $('始まりmsg').className = 'msg';
+      $('始まり保存').disabled = false;
+      始まりの例();
+    }).catch(e => { $('始まり今').textContent = '-'; $('始まりmsg').textContent = e.message; $('始まりmsg').className = 'msg err'; });
+  }
+  function 始まり選ぶ(k, v) { if (!始まり) return; 始まり[k === '前' ? '前の月' : '曜'] = v; 始まりの例(); }
+  function 始まりの例() {
+    if (!始まり) return;
+    始まり.日 = Number($('始まり日').value) || 1;
+    const n = 始まり.日, y = 始まり.年, 前 = 始まり.前の月;
+    const btn = $('始まり前').querySelectorAll('button');
+    btn[0].textContent = '1/' + n + 'から'; btn[1].textContent = '前の年の12/' + n + 'から';
+    btn.forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === 前));
+    $('始まり曜').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === 始まり.曜));
+    const 期間 = m => { const a = new Date(y, m - 1 - (前 ? 1 : 0), n), b = new Date(y, m - (前 ? 1 : 0), n); b.setDate(b.getDate() - 1); return [a, b]; };
+    const 表示 = d => (d.getFullYear() !== y ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();
+    $('始まり例').innerHTML = [1, 2, 12].map(m => { const p = 期間(m); return '<div class="fr c2"><span>' + m + '月分</span><span>' + 表示(p[0]) + ' 〜 ' + 表示(p[1]) + '</span></div>'; }).join('');
+  }
+  function 始まりを保存() {
+    if (!始まり) return;
+    const set = { 日: 始まり.日, 曜: 始まり.曜, 前の月: 始まり.前の月 };
+    $('始まり保存').disabled = true; $('始まりmsg').textContent = '12か月分に保存しています…'; $('始まりmsg').className = 'msg';
+    呼ぶ('アプリ_始まりを保存', set).then(r => {
+      // 月の表示はスプシから読み直す（期間が変わるので、前の内容は使わない）
+      for (let m = 1; m <= 12; m++) 保存('月' + m, null);
+      保存('起動', null); まとめ = null; 月を選んだ = false; 選択日 = '';
+      $('始まり保存').disabled = false;
+      $('始まり今').textContent = '今：' + r.日 + '日始まり・' + String(r.曜).replace('始まり', '') + '始まり';
+      $('始まりmsg').textContent = '✓ スプシの12か月分を変えました。週予算の金額も見直してくださいね'; $('始まりmsg').className = 'msg ok';
+      呼ぶ('アプリ_起動').then(d => { 保存('起動', d); 選択肢を出す(d); 読む(); }).catch(() => 読む());
+    }).catch(e => { $('始まり保存').disabled = false; $('始まりmsg').textContent = e.message; $('始まりmsg').className = 'msg err'; });
   }
 
   // ---------- 起動 ----------
