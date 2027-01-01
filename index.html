@@ -440,7 +440,8 @@
   const pad = n => String(n).padStart(2, '0');
   const now = new Date();
   // 記録の日付の初期値：今日（スプシの年と今年が違う時は、スプシの年の同じ月日）
-  const today = () => { const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(); const d = Math.min(now.getDate(), new Date(y, now.getMonth() + 1, 0).getDate()); return y + '-' + pad(now.getMonth() + 1) + '-' + pad(d); };
+  const today = () => { if (初期 && Number(初期.今の月) >= 1) return 日付文字(now);   // 今日がこの家計簿の期間に入っている
+    const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(); const d = Math.min(now.getDate(), new Date(y, now.getMonth() + 1, 0).getDate()); return y + '-' + pad(now.getMonth() + 1) + '-' + pad(d); };
   const 日付文字 = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const 日付から = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
   const 月日 = s => Number(String(s).slice(5, 7)) + '/' + Number(String(s).slice(8, 10));
@@ -467,6 +468,7 @@
   function 今の期間月() {
     const k = 日付文字(now);
     for (let m = 1; m <= 12; m++) { const c = 取出('月' + m, null); if (c && c.期間 && k >= c.期間.開始 && k <= c.期間.終了) return m; }
+    if (初期 && Number(初期.今の月) >= 1 && Number(初期.今の月) <= 12) return Number(初期.今の月);
     const y = 初期 && Number(初期.年) ? Number(初期.年) : now.getFullYear(), s = 初期 && Number(初期.日始まり) || 1;
     let m = (now.getFullYear() - y) * 12 + now.getMonth() + 1;
     if (s > 1 && now.getDate() < s) m -= 1;

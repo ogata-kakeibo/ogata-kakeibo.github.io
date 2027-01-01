@@ -33,7 +33,8 @@ function アプリ_起動() {
     収入項目: inc ? 選択肢_(sheet, inc.firstRow, inc.col.項目) : [],
     入金方法: inc ? 選択肢_(sheet, inc.firstRow, inc.col.入金方法) : [],
     年: 年_(sheet),
-    日始まり: 日始まり_(sheet)
+    日始まり: 日始まり_(sheet),
+    今の月: (() => { try { const t = new Date(); return 期間の月_(new Date(t.getFullYear(), t.getMonth(), t.getDate())); } catch (e) { if (e instanceof Error) return null; throw e; } })()   // シート読み込み待ちの合図は外へ
   };
 }
 
